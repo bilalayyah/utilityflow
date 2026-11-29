@@ -445,7 +445,7 @@ export const FR_BATCH_1_OVERRIDES: Record<string, ToolLocaleOverride> = {
       'mots avec lettres données',
     ],
     seo: {
-      title: 'Générateur de Mots avec Lettres – Créez des Mots | UtilityFlow',
+      title: 'Générateur de Mots avec Lettres | UtilityFlow',
       description: 'Générez des mots à partir de lettres instantanément avec notre générateur gratuit. Trouvez des mots courts et longs, des anagrammes et des combinaisons possibles.',
       primaryKeyword: 'générateur de mots avec lettres',
       secondaryKeywords: ['générateur d’anagrammes', 'solveur d’anagrammes', 'démêler les lettres', 'trouver des mots avec des lettres'],

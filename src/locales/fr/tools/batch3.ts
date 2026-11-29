@@ -592,7 +592,7 @@ export const FR_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
       'combien d’heures travaillées',
     ],
     seo: {
-      title: 'Calculateur d’Heures en Ligne – Heures et Salaire | UtilityFlow',
+      title: 'Calculateur d’Heures en Ligne | UtilityFlow',
       description:
         'Utilisez notre calculateur d’heures en ligne gratuit pour calculer les heures de travail, les écarts de temps, les pauses, les heures décimales et les gains horaires instantanément.',
       primaryKeyword: 'calculateur d’heures en ligne',
@@ -619,7 +619,7 @@ export const FR_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     shortDescription: 'Calculez l’indice de chaleur à partir de la température de l’air et de l’humidité relative — découvrez la température ressentie, en Fahrenheit et en Celsius, gratuitement dans votre navigateur.',
     keywords: ['calculateur indice de chaleur', 'indice de chaleur', 'calculer indice de chaleur', 'calculateur température ressentie', 'calculateur température et humidité', 'indice de chaleur fahrenheit', 'indice de chaleur celsius', 'qu’est-ce que l’indice de chaleur', 'tableau indice de chaleur'],
     seo: {
-      title: 'Calculateur d’Indice de Chaleur – Calculer la Température Ressentie | UtilityFlow',
+      title: 'Calculateur d’Indice de Chaleur | UtilityFlow',
       description: 'Calculez l’indice de chaleur avec la température de l’air et l’humidité. Découvrez la température ressentie avec notre calculateur gratuit d’indice de chaleur en Fahrenheit et Celsius.',
       primaryKeyword: 'calculateur indice de chaleur',
       secondaryKeywords: ['calculateur température ressentie', 'calculateur température et humidité', 'indice de chaleur fahrenheit', 'indice de chaleur celsius'],

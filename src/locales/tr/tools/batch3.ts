@@ -454,7 +454,7 @@ export const TR_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
       'kaç saat çalıştım',
     ],
     seo: {
-      title: 'Online Saat Hesaplayıcı – Saat ve Ücret Hesaplayın | UtilityFlow',
+      title: 'Online Saat Hesaplayıcı – Saat ve Ücret | UtilityFlow',
       description:
         'Ücretsiz online saat hesaplayıcımızla çalışma saatlerini, zaman farklarını, molaları, ondalık saatleri ve saatlik kazancı anında hesaplayın.',
       primaryKeyword: 'online saat hesaplayıcı',
@@ -481,7 +481,7 @@ export const TR_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     shortDescription: 'Hava sıcaklığı ve bağıl nemden ısı indeksini hesaplayın — havanın gerçekte ne kadar sıcak hissettirdiğini Fahrenheit ve Santigrat olarak tarayıcınızda ücretsiz öğrenin.',
     keywords: ['ısı indeksi hesaplayıcı', 'ısı indeksi', 'ısı indeksi hesaplama', 'hissedilen sıcaklık hesaplayıcı', 'sıcaklık ve nem hesaplayıcı', 'ısı indeksi fahrenheit', 'ısı indeksi santigrat', 'ısı indeksi nedir', 'ısı indeksi tablosu'],
     seo: {
-      title: 'Isı İndeksi Hesaplayıcı – Hissedilen Sıcaklığı Hesaplayın | UtilityFlow',
+      title: 'Isı İndeksi Hesaplayıcı | UtilityFlow',
       description: 'Hava sıcaklığı ve nemi kullanarak ısı indeksini hesaplayın. Ücretsiz Fahrenheit ve Santigrat ısı indeksi hesaplayıcımızla havanın gerçekte ne kadar sıcak hissettirdiğini öğrenin.',
       primaryKeyword: 'ısı indeksi hesaplayıcı',
       secondaryKeywords: ['hissedilen sıcaklık hesaplayıcı', 'sıcaklık ve nem hesaplayıcı', 'ısı indeksi fahrenheit', 'ısı indeksi santigrat'],

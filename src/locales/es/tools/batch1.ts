@@ -445,7 +445,7 @@ export const ES_BATCH_1_OVERRIDES: Record<string, ToolLocaleOverride> = {
       'palabras con letras dadas',
     ],
     seo: {
-      title: 'Generador de Palabras con Letras – Crea Palabras | UtilityFlow',
+      title: 'Generador de Palabras con Letras | UtilityFlow',
       description: 'Genera palabras con letras al instante con nuestro generador gratuito. Encuentra palabras cortas y largas, anagramas y combinaciones posibles.',
       primaryKeyword: 'generador de palabras con letras',
       secondaryKeywords: ['generador de anagramas', 'resolver anagramas', 'desordenar letras', 'buscar palabras con letras'],

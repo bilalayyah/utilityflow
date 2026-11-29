@@ -255,7 +255,7 @@ export const ID_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     shortDescription: "Hitung indeks panas dari suhu udara dan kelembapan relatif — ketahui seberapa panas rasanya, dalam Fahrenheit dan Celsius, gratis di browser Anda.",
     keywords: ["kalkulator indeks panas", "indeks panas", "hitung indeks panas", "kalkulator suhu terasa", "kalkulator suhu dan kelembapan", "indeks panas fahrenheit", "indeks panas celsius", "apa itu indeks panas", "tabel indeks panas"],
     seo: {
-      title: "Kalkulator Indeks Panas – Hitung Suhu yang Terasa | UtilityFlow",
+      title: "Kalkulator Indeks Panas – Suhu yang Terasa | UtilityFlow",
       description: "Hitung indeks panas menggunakan suhu udara dan kelembapan. Ketahui seberapa panas rasanya dengan kalkulator indeks panas Fahrenheit dan Celsius gratis kami.",
       primaryKeyword: "kalkulator indeks panas",
       secondaryKeywords: ["kalkulator suhu terasa", "kalkulator suhu dan kelembapan", "indeks panas fahrenheit", "indeks panas celsius"],

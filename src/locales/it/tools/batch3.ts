@@ -619,7 +619,7 @@ export const IT_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     shortDescription: 'Calcola l’indice di calore da temperatura dell’aria e umidità relativa — scopri quanto caldo si percepisce davvero, in Fahrenheit e Celsius, gratis nel browser.',
     keywords: ['calcolatore indice di calore', 'indice di calore', 'calcolare indice di calore', 'calcolatore temperatura percepita', 'calcolatore temperatura e umidità', 'indice di calore fahrenheit', 'indice di calore celsius', 'cos’è l’indice di calore', 'tabella indice di calore'],
     seo: {
-      title: 'Calcolatore dell’Indice di Calore – Calcola la Temperatura Percepita | UtilityFlow',
+      title: 'Calcolatore dell’Indice di Calore | UtilityFlow',
       description: 'Calcola l’indice di calore con temperatura dell’aria e umidità. Scopri quanto caldo si percepisce con il nostro calcolatore gratuito di indice di calore in Fahrenheit e Celsius.',
       primaryKeyword: 'calcolatore indice di calore',
       secondaryKeywords: ['calcolatore temperatura percepita', 'calcolatore temperatura e umidità', 'indice di calore fahrenheit', 'indice di calore celsius'],

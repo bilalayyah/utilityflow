@@ -237,7 +237,7 @@ export const DE_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     shortDescription: "Berechnen Sie Stunden zwischen zwei Uhrzeiten, Arbeitsstunden mit Pausen, Dezimalstunden und Stundenlohn – kostenlos im Browser.",
     keywords: ["online stundenrechner", "arbeitsstunden rechner", "stunden zwischen zwei uhrzeiten", "stundenlohn rechner", "dezimalstunden rechner", "überstunden rechner", "arbeitszeit rechner", "zeit addieren subtrahieren", "wie viele stunden gearbeitet"],
     seo: {
-      title: "Online-Stundenrechner – Stunden & Lohn berechnen | UtilityFlow",
+      title: "Online-Stundenrechner – Stunden & Lohn | UtilityFlow",
       description: "Berechnen Sie mit dem kostenlosen Online-Stundenrechner Arbeitsstunden, Zeitdifferenzen, Pausen, Dezimalstunden und Stundenlohn sofort.",
       primaryKeyword: "online stundenrechner",
       secondaryKeywords: ["arbeitsstunden rechner", "stunden zwischen zwei uhrzeiten berechnen", "stundenlohn rechner", "dezimalstunden rechner"],
@@ -252,7 +252,7 @@ export const DE_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     shortDescription: "Berechnen Sie den Hitzeindex aus Lufttemperatur und relativer Luftfeuchtigkeit — wie heiß es sich wirklich anfühlt, in Fahrenheit und Celsius, kostenlos im Browser.",
     keywords: ["hitzeindex rechner", "hitzeindex berechnen", "hitzeindex", "gefühlte temperatur rechner", "temperatur und luftfeuchtigkeit rechner", "hitzeindex fahrenheit", "hitzeindex celsius", "was ist der hitzeindex", "hitzeindex tabelle"],
     seo: {
-      title: "Hitzeindex-Rechner – Gefühlte Temperatur berechnen | UtilityFlow",
+      title: "Hitzeindex-Rechner – Gefühlte Temperatur | UtilityFlow",
       description: "Berechnen Sie den Hitzeindex aus Lufttemperatur und Luftfeuchtigkeit. Erfahren Sie mit unserem kostenlosen Hitzeindex-Rechner für Fahrenheit und Celsius, wie heiß es sich anfühlt.",
       primaryKeyword: "hitzeindex rechner",
       secondaryKeywords: ["gefühlte temperatur rechner", "temperatur und luftfeuchtigkeit rechner", "hitzeindex fahrenheit", "hitzeindex celsius"],
