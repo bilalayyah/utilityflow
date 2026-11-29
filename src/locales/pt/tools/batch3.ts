@@ -623,7 +623,7 @@ export const PT_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     keywords: ['calculadora de índice de calor', 'índice de calor', 'calcular índice de calor', 'calculadora de sensação térmica', 'calculadora de temperatura e umidade', 'índice de calor fahrenheit', 'índice de calor celsius', 'o que é índice de calor', 'tabela de índice de calor'],
     seo: {
       title: 'Calculadora de Índice de Calor | UtilityFlow',
-      description: 'Calcule o índice de calor com a temperatura do ar e a umidade. Descubra quanto calor se sente com nossa calculadora gratuita de índice de calor em Fahrenheit e Celsius.',
+      description: 'Calcule o índice de calor com a temperatura do ar e a umidade. Descubra quanto calor se sente com nossa calculadora gratuita.',
       primaryKeyword: 'calculadora de índice de calor',
       secondaryKeywords: ['calculadora de sensação térmica', 'calculadora de temperatura e umidade', 'índice de calor fahrenheit', 'índice de calor celsius'],
       longTailKeywords: ['como calcular o índice de calor com temperatura e umidade', 'qual é o índice de calor a 90 graus', 'como a umidade afeta a sensação térmica', 'calcular a temperatura aparente online'],

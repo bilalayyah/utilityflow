@@ -482,7 +482,7 @@ export const TR_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     keywords: ['ısı indeksi hesaplayıcı', 'ısı indeksi', 'ısı indeksi hesaplama', 'hissedilen sıcaklık hesaplayıcı', 'sıcaklık ve nem hesaplayıcı', 'ısı indeksi fahrenheit', 'ısı indeksi santigrat', 'ısı indeksi nedir', 'ısı indeksi tablosu'],
     seo: {
       title: 'Isı İndeksi Hesaplayıcı | UtilityFlow',
-      description: 'Hava sıcaklığı ve nemi kullanarak ısı indeksini hesaplayın. Ücretsiz Fahrenheit ve Santigrat ısı indeksi hesaplayıcımızla havanın gerçekte ne kadar sıcak hissettirdiğini öğrenin.',
+      description: 'Hava sıcaklığı ve nemi kullanarak ısı indeksini hesaplayın. Ücretsiz ısı indeksi hesaplayıcımızla havanın gerçekte ne kadar sıcak hissettirdiğini öğrenin.',
       primaryKeyword: 'ısı indeksi hesaplayıcı',
       secondaryKeywords: ['hissedilen sıcaklık hesaplayıcı', 'sıcaklık ve nem hesaplayıcı', 'ısı indeksi fahrenheit', 'ısı indeksi santigrat'],
       longTailKeywords: ['sıcaklık ve nemden ısı indeksi nasıl hesaplanır', '90 derecede ısı indeksi nedir', 'nem hissedilen sıcaklığı nasıl etkiler', 'görünen sıcaklığı çevrimiçi hesaplayın'],

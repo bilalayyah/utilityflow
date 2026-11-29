@@ -594,7 +594,7 @@ export const FR_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     seo: {
       title: 'Calculateur d’Heures en Ligne | UtilityFlow',
       description:
-        'Utilisez notre calculateur d’heures en ligne gratuit pour calculer les heures de travail, les écarts de temps, les pauses, les heures décimales et les gains horaires instantanément.',
+        'Utilisez notre calculateur d’heures en ligne gratuit pour calculer les heures de travail, les écarts de temps, les pauses et les gains horaires.',
       primaryKeyword: 'calculateur d’heures en ligne',
       secondaryKeywords: [
         'calculateur heures de travail',
@@ -620,7 +620,7 @@ export const FR_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     keywords: ['calculateur indice de chaleur', 'indice de chaleur', 'calculer indice de chaleur', 'calculateur température ressentie', 'calculateur température et humidité', 'indice de chaleur fahrenheit', 'indice de chaleur celsius', 'qu’est-ce que l’indice de chaleur', 'tableau indice de chaleur'],
     seo: {
       title: 'Calculateur d’Indice de Chaleur | UtilityFlow',
-      description: 'Calculez l’indice de chaleur avec la température de l’air et l’humidité. Découvrez la température ressentie avec notre calculateur gratuit d’indice de chaleur en Fahrenheit et Celsius.',
+      description: 'Calculez l’indice de chaleur avec la température de l’air et l’humidité. Découvrez la température ressentie avec notre calculateur gratuit.',
       primaryKeyword: 'calculateur indice de chaleur',
       secondaryKeywords: ['calculateur température ressentie', 'calculateur température et humidité', 'indice de chaleur fahrenheit', 'indice de chaleur celsius'],
       longTailKeywords: ['comment calculer l’indice de chaleur avec température et humidité', 'quel est l’indice de chaleur à 90 degrés', 'comment l’humidité affecte la température ressentie', 'calculer la température apparente en ligne'],

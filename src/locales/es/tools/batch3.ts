@@ -594,7 +594,7 @@ export const ES_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     seo: {
       title: 'Calculadora de Horas en Línea – Horas y Pago | UtilityFlow',
       description:
-        'Usa nuestra calculadora de horas en línea gratuita para calcular horas de trabajo, diferencias de tiempo, descansos, horas decimales y ganancias por hora al instante.',
+        'Usa nuestra calculadora de horas en línea gratuita para calcular horas de trabajo, diferencias de tiempo, descansos y ganancias por hora al instante.',
       primaryKeyword: 'calculadora de horas en línea',
       secondaryKeywords: [
         'calculadora de horas de trabajo',
@@ -620,7 +620,7 @@ export const ES_BATCH_3_OVERRIDES: Record<string, ToolLocaleOverride> = {
     keywords: ['calculadora de índice de calor', 'índice de calor', 'calcular índice de calor', 'calculadora de sensación térmica', 'calculadora de temperatura y humedad', 'índice de calor fahrenheit', 'índice de calor celsius', 'qué es el índice de calor', 'tabla de índice de calor'],
     seo: {
       title: 'Calculadora de Índice de Calor | UtilityFlow',
-      description: 'Calcula el índice de calor con la temperatura del aire y la humedad. Descubre cuánto calor se siente con nuestra calculadora gratuita de índice de calor en Fahrenheit y Celsius.',
+      description: 'Calcula el índice de calor con la temperatura del aire y la humedad. Descubre cuánto calor se siente con nuestra calculadora gratuita.',
       primaryKeyword: 'calculadora de índice de calor',
       secondaryKeywords: ['calculadora de sensación térmica', 'calculadora de temperatura y humedad', 'índice de calor fahrenheit', 'índice de calor celsius'],
       longTailKeywords: ['cómo calcular el índice de calor con temperatura y humedad', 'cuál es el índice de calor a 90 grados', 'cómo afecta la humedad a la sensación térmica', 'calcular la temperatura aparente en línea'],
