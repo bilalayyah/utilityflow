@@ -1,9 +1,11 @@
 // scripts/prerender-meta.ts
 //
-// Build-time prerendering of <head> for all 6,001 routes (Audit Fix #1;
+// Build-time prerendering of <head> for all 1,700 routes (Audit Fix #1;
 // also fixes #7, the shell canonical that pointed every page at the homepage).
-// Blog: +17 blog homes + 119 blog categories (articles add one file per
-// published locale; the sitemap/prerender counts grow with them).
+//
+// DELETE-ALL-BLOG (2026-12-02): the whole /blog/ section is gone
+// (4,369 URLs). This script prerenders tools + categories + static
+// routes only — 100 base pages x 17 locales = 1,700.
 //
 // Runs AFTER `vite build` (see the `build` script in package.json).
 // Reads dist/index.html (the SPA shell) and writes one prerendered
@@ -23,16 +25,10 @@
 // updates Home/About, Fix #16 adds per-tool og:image).
 //
 // Route enumeration mirrors scripts/generate-sitemap.ts (STATIC_ROUTES +
-// CATEGORIES + TOOLS_REGISTRY + blog home + blog categories + published
-// articles, 104 base pages x 17 locales + 4,233 article URLs = 6,001).
+// CATEGORIES + TOOLS_REGISTRY, 100 base pages x 17 locales = 1,700).
 //
 // Also writes functions/known-routes.ts (KNOWN_ROUTES set, used by the
 // Cloudflare Pages Functions middleware for 404 handling — Fix #2).
-// Blog note (H-1, Report C): KNOWN_ROUTES deliberately does NOT carry
-// EN-slug article URLs under non-EN locales. They have no prerendered
-// file, so Pages served the SPA fallback (homepage HTML) with HTTP 200 —
-// a systematic soft-404. The middleware now 404s them, and ArticlePage
-// redirects an EN slug to the localized article URL client-side.
 //
 // Fix #10 (mobile LCP): injects a per-route <link rel="modulepreload">
 // for the route's locale chunk on non-EN pages (see localeChunkFile
@@ -63,18 +59,14 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_CONFIG, STATIC_ROUTES, buildCanonicalUrl } from '../src/config/site';
-import { DEFAULT_OG_IMAGE, getBlogImageUrl, getOgImageForPage } from '../src/config/ogImages';
+import { DEFAULT_OG_IMAGE, getOgImageForPage } from '../src/config/ogImages';
 import {
   CATEGORY_LOCALE_SLUGS,
   CATEGORY_PATH_SEGMENT,
   STATIC_PATHS,
   SUPPORTED_LOCALES,
-  articleHref,
-  blogCategoryHref,
-  blogHref,
   categoryHref,
   getLocaleInfo,
-  localeTag,
   localizeStaticPath,
   ogLocaleTag,
   toolHref,
@@ -82,20 +74,14 @@ import {
 import { loadFullLocaleData } from './load-full-locale-data';
 import { loadLocaleDetails } from '../src/locales/details';
 import {
-  getArticleAlternatePaths,
-  getBlogCategoryAlternatePaths,
   getCategoryAlternatePaths,
   getStaticAlternatePaths,
   getToolAlternatePaths,
   toHreflangEntries,
 } from '../src/locales/routes';
-import { getPublishedArticleCount } from '../src/locales/slugLookup';
 import { getLocalizedCategory, getLocalizedTool } from '../src/locales/tools';
 import {
   injectStaticBody,
-  renderArticleBody,
-  renderBlogCategoryBody,
-  renderBlogHomeBody,
   renderCategoryBody,
   renderDirectoryBody,
   renderHomeBody,
@@ -103,10 +89,9 @@ import {
   renderToolBody,
 } from './prerender-body';
 import { formatString } from '../src/locales/ui';
-import type { LocaleCode, NonDefaultLocale } from '../src/locales/config';
+import type { LocaleCode } from '../src/locales/config';
 import type { FullLocaleData, LocaleData } from '../src/locales/types';
 import { CATEGORIES } from '../src/registry/categories';
-import { getBlogArticleById, getBlogArticleVersion, getPublishedBlogArticles } from '../src/registry/blogArticles';
 import { TOOLS_REGISTRY } from '../src/registry/toolsRegistry';
 import { DE_TOOL_OVERRIDES } from '../src/locales/de/tools';
 import { ES_TOOL_OVERRIDES } from '../src/locales/es/tools';
@@ -317,8 +302,6 @@ interface PageSeo {
   body: string;
   /** Fix #10: locale chunk to modulepreload in this page's head (non-EN only). */
   preloadFiles: string[];
-  /** Blog article pages: hreflang covers published locales only (2–12 entries), not all 11 + x-default. */
-  isArticle?: boolean;
 }
 
 function buildOrganizationSchema(homePath: string): Record<string, unknown> {
@@ -516,134 +499,6 @@ function categorySeo(
     ],
     alternates: toHreflangEntries(getCategoryAlternatePaths(category.id)),
     ogImage: getOgImageForPage('category', category.id, locale),
-    locale,
-  };
-}
-
-/**
- * Blog home — mirrors BlogHomePage.tsx SeoHead call.
- * Alternates come from STATIC_PATHS ('/blog/' is a static route).
- */
-function blogHomeSeo(t: LocaleData['uiStrings'], locale: LocaleCode): SeoHeadProps {
-  const canonicalPath = blogHref(locale);
-  const breadcrumbs: BreadcrumbItem[] = [
-    { label: t.footer.home, href: localizeStaticPath('/', locale) },
-    { label: t.nav.blog },
-  ];
-  const blogSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Blog',
-    name: t.blog.title,
-    url: buildCanonicalUrl(canonicalPath, ORIGIN),
-    description: t.blog.seoDescription,
-  };
-  return {
-    title: t.blog.seoTitle,
-    description: t.blog.seoDescription,
-    canonicalPath,
-    ogType: 'website',
-    structuredData: [blogSchema, buildBreadcrumbSchema(breadcrumbs)],
-    alternates: toHreflangEntries(getStaticAlternatePaths('/blog/')),
-    locale,
-  };
-}
-
-/**
- * Blog category — mirrors BlogCategoryPage.tsx SeoHead call.
- * The title is built from the localized category name plus the localized
- * word for "Guides" (t.blog.categoryGuidesWord): "<Category> <Guides> |
- * UtilityFlow Blog". The description is the category's dedicated SEO
- * description (category.seo.description), not the longDescription shown
- * on the page — the long text is 190–338 chars, the SEO descriptions are
- * all 129–160 chars (Phase 8 fix F1).
- */
-function blogCategorySeo(
-  categoryId: string,
-  t: LocaleData['uiStrings'],
-  locale: LocaleCode,
-  data: FullLocaleData
-): SeoHeadProps {
-  const category = getLocalizedCategory(categoryId as CategoryId, locale, data);
-  if (!category) throw new Error(`Category not found: ${categoryId}`);
-  const canonicalPath = blogCategoryHref(category.id, locale);
-  const breadcrumbs: BreadcrumbItem[] = [
-    { label: t.footer.home, href: localizeStaticPath('/', locale) },
-    { label: t.nav.blog, href: blogHref(locale) },
-    { label: category.name },
-  ];
-  const collectionSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: category.name,
-    url: buildCanonicalUrl(canonicalPath, ORIGIN),
-    description: category.longDescription,
-  };
-  return {
-    title: `${category.name} ${t.blog.categoryGuidesWord} | UtilityFlow Blog`,
-    description: category.seo.description,
-    canonicalPath,
-    ogType: 'website',
-    structuredData: [collectionSchema, buildBreadcrumbSchema(breadcrumbs)],
-    alternates: toHreflangEntries(getBlogCategoryAlternatePaths(category.id)),
-    ogImage: getOgImageForPage('category', category.id, locale),
-    locale,
-  };
-}
-
-/**
- * Article — mirrors ArticlePage.tsx SeoHead call (published version).
- * Hreflang covers ONLY the locales where the article is published
- * (getArticleAlternatePaths reads the slug manifest), plus x-default → EN.
- * The og:image + BlogPosting image are the per-article branded card
- * (article-images batch): public/blog-images/<id>-<lang>.png via
- * getBlogImageUrl. Not-yet-translated articles never reach this function
- * (getBlogArticleVersion throws), so no fallback is needed here.
- */
-function articleSeo(
-  articleId: string,
-  t: LocaleData['uiStrings'],
-  locale: LocaleCode,
-  data: FullLocaleData
-): SeoHeadProps {
-  const article = getBlogArticleById(articleId);
-  if (!article) throw new Error(`Article not found: ${articleId}`);
-  const version = getBlogArticleVersion(article, locale, data);
-  if (!version) throw new Error(`Article ${articleId} not published in ${locale}`);
-  const canonicalPath = articleHref(version.slug, locale);
-  const category = getLocalizedCategory(article.categoryId as CategoryId, locale, data);
-  const breadcrumbs: BreadcrumbItem[] = [
-    { label: t.footer.home, href: localizeStaticPath('/', locale) },
-    { label: t.nav.blog, href: blogHref(locale) },
-    ...(category
-      ? [{ label: category.name, href: blogCategoryHref(category.id, locale) }]
-      : []),
-    { label: version.title },
-  ];
-  const blogPostingSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: version.title,
-    description: version.description,
-    inLanguage: localeTag(locale),
-    datePublished: article.publishedAt,
-    ...(article.updatedAt ? { dateModified: article.updatedAt } : {}),
-    author: { '@type': 'Organization', name: 'UtilityFlow' },
-    mainEntityOfPage: buildCanonicalUrl(canonicalPath, ORIGIN),
-    image: getBlogImageUrl(articleId, locale),
-  };
-  const faqs = version.faqs.map((faq) => ({ question: faq.q, answer: faq.a }));
-  return {
-    title: version.title,
-    description: version.description,
-    canonicalPath,
-    ogType: 'article',
-    ogImage: getBlogImageUrl(articleId, locale),
-    structuredData: [
-      blogPostingSchema,
-      buildBreadcrumbSchema(breadcrumbs),
-      ...(faqs.length > 0 ? [buildFaqSchema(faqs)] : []),
-    ],
-    alternates: toHreflangEntries(getArticleAlternatePaths(article.id)),
     locale,
   };
 }
@@ -856,56 +711,6 @@ function toolChunkFile(distDir: string, tool: ToolDefinition): string | null {
   return `assets/${matches[0]}`;
 }
 
-// ---------------------------------------------------------------------------
-// Perf fix (CLS, Wed 2026-11-18) — per-article chunk modulepreload for EN
-// article pages.
-//
-// EN article bodies load on demand from their own per-article chunk
-// (src/registry/articles/<id>.ts, ~5 KB gz, registry split). Preloading
-// that chunk in the prerendered <head> starts the download during
-// initial load, so the body is usually already in the module cache when
-// ArticlePage renders — shrinking the loading-placeholder window and
-// the layout shift when the body arrives. The chunk file is found by
-// scanning dist/assets for exactly one `<article-id>-<hash>.js` match
-// (Vite hashes are alphanumeric plus `_`/`-`, e.g. `CU_KS4ZX` — the
-// hash part is therefore [A-Za-z0-9_-]+. That class could in theory
-// also match a longer id's file against a shorter id's pattern, but no
-// article id is a prefix of another (verified: 0 prefix collisions
-// across all 264 ids), so exactly-one-match still holds). Zero or
-// ambiguous matches skip the preload silently, never a broken
-// link, never a failed build. Non-EN articles resolve synchronously
-// from locale data and never load the chunk, so they get no preload.
-// ---------------------------------------------------------------------------
-
-function articleChunkFile(distDir: string, articleId: string): string | null {
-  const assetsDir = resolve(distDir, 'assets');
-  if (!existsSync(assetsDir)) return null;
-  const escaped = articleId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(`^${escaped}-[A-Za-z0-9_-]+\\.js$`);
-  const matches = readdirSync(assetsDir).filter((name) => pattern.test(name));
-  if (matches.length !== 1) return null;
-  return `assets/${matches[0]}`;
-}
-
-// Audit #6: the localized per-article chunk for one (locale, article).
-// Localized chunks are named <locale>-<id>-<hash>.js (the locale prefix
-// keeps them distinct from the EN <id>-<hash>.js chunks, so the EN
-// lookup above still matches exactly one file). Exactly one match
-// required; otherwise the preload is skipped silently.
-function localizedArticleChunkFile(
-  distDir: string,
-  locale: LocaleCode,
-  articleId: string
-): string | null {
-  const assetsDir = resolve(distDir, 'assets');
-  if (!existsSync(assetsDir)) return null;
-  const escaped = articleId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(`^${locale}-${escaped}-[A-Za-z0-9_-]+\\.js$`);
-  const matches = readdirSync(assetsDir).filter((name) => pattern.test(name));
-  if (matches.length !== 1) return null;
-  return `assets/${matches[0]}`;
-}
-
 function filePathForRoute(distDir: string, routePath: string): string {
   if (routePath === '/') return resolve(distDir, 'index.html');
   const cleaned = routePath.replace(/^\/+|\/+$/g, '');
@@ -964,43 +769,6 @@ async function prerender(): Promise<void> {
       resolvedToolIds.add(tool.id);
     }
     toolPreloadCache.set(tool.id, files);
-    return files;
-  }
-
-  // Perf fix (CLS): per-article chunk preload for EN articles only (see
-  // articleChunkFile above). Cached per article id; resolvedArticleIds
-  // tracks coverage for the final log line.
-  const articlePreloadCache = new Map<string, string[]>();
-  const resolvedArticleIds = new Set<string>();
-  function articlePreloadFor(articleId: string): string[] {
-    const cached = articlePreloadCache.get(articleId);
-    if (cached) return cached;
-    const files: string[] = [];
-    const chunk = articleChunkFile(distDir, articleId);
-    if (chunk) {
-      files.push(chunk);
-      resolvedArticleIds.add(articleId);
-    }
-    articlePreloadCache.set(articleId, files);
-    return files;
-  }
-
-  // Audit #6: per-article chunk preload for non-EN articles (their
-  // localized chunk, <locale>-<id>-<hash>.js). Cached per (locale,
-  // article); resolvedLocalizedArticles tracks coverage for the log line.
-  const localizedArticlePreloadCache = new Map<string, string[]>();
-  const resolvedLocalizedArticles = new Set<string>();
-  function localizedArticlePreloadFor(locale: LocaleCode, articleId: string): string[] {
-    const key = `${locale}:${articleId}`;
-    const cached = localizedArticlePreloadCache.get(key);
-    if (cached) return cached;
-    const files: string[] = [];
-    const chunk = localizedArticleChunkFile(distDir, locale, articleId);
-    if (chunk) {
-      files.push(chunk);
-      resolvedLocalizedArticles.add(key);
-    }
-    localizedArticlePreloadCache.set(key, files);
     return files;
   }
 
@@ -1090,66 +858,10 @@ async function prerender(): Promise<void> {
       knownRoutes.add(localized);
     }
 
-    // Blog home (Batch 2: renders the empty state — no articles yet).
-    pages.push({
-      path: blogHref(locale),
-      locale,
-      props: blogHomeSeo(t, locale),
-      body: renderBlogHomeBody(t, locale, data),
-      preloadFiles: preloadFor(locale, t.nav.allTools),
-    });
-    knownRoutes.add(blogHref(locale));
-
-    // Blog categories (7 categories x 17 locales).
-    for (const category of CATEGORIES) {
-      const localizedCategory = getLocalizedCategory(category.id, locale, data);
-      if (!localizedCategory) throw new Error(`Category not found: ${category.id}`);
-      pages.push({
-        path: blogCategoryHref(category.id, locale),
-        locale,
-        props: blogCategorySeo(category.id, t, locale, data),
-        body: renderBlogCategoryBody(localizedCategory, t, locale, data),
-        preloadFiles: preloadFor(locale, t.nav.allTools),
-      });
-      knownRoutes.add(blogCategoryHref(category.id, locale));
-    }
-
-    // Blog articles — one file per locale where the article is published.
-    // (Batch 2: the registry is empty, so this loop adds nothing yet.)
-    for (const article of getPublishedBlogArticles()) {
-      const version = getBlogArticleVersion(article, locale, data);
-      if (!version) continue;
-      pages.push({
-        path: articleHref(version.slug, locale),
-        locale,
-        props: articleSeo(article.id, t, locale, data),
-        body: renderArticleBody(article, version, t, locale, data),
-        // Perf fix (CLS): articles preload their per-article chunk —
-        // EN (<id>-<hash>.js) and non-EN (<locale>-<id>-<hash>.js,
-        // audit #6: non-EN no longer resolves from the locale chunk).
-        preloadFiles:
-          locale === 'en'
-            ? [...preloadFor(locale, t.nav.allTools), ...articlePreloadFor(article.id)]
-            : [...preloadFor(locale, t.nav.allTools), ...localizedArticlePreloadFor(locale, article.id)],
-        isArticle: true,
-      });
-      knownRoutes.add(articleHref(version.slug, locale));
-    }
   }
 
-  // H-1 (Master Audit Report C, 2026-11-26): do NOT add EN-slug article
-  // URLs under non-EN locales to KNOWN_ROUTES. They have no prerendered
-  // file, so Pages served the SPA fallback (homepage HTML) with HTTP 200
-  // — a systematic soft-404 for up to ~3,984 URLs. Without them, the
-  // middleware returns a real 404, and ArticlePage redirects an EN slug
-  // to the localized article URL client-side (mirroring ToolPage).
-
   // Assertions before writing anything.
-  // Base pages per locale: static routes + tool categories + tools + blog
-  // home (1) + blog categories (7). Articles add one file per locale
-  // where the article is published — counted from the slug manifest
-  // (EN: every published article; non-EN: the manifest articles map),
-  // which cross-checks the registry + overrides the loop reads.
+  // Base pages per locale: static routes + tool categories + tools.
   // EN-only static routes (none currently) exist in EN only, not in every
   // locale — count them as 1 page each, not 17.
   const enOnlyRoutes = STATIC_ROUTES.filter(
@@ -1157,19 +869,11 @@ async function prerender(): Promise<void> {
   );
   const enOnlyPaths = enOnlyRoutes.map((route) => route.path);
   const basePages =
-    STATIC_ROUTES.length - enOnlyRoutes.length + CATEGORIES.length + TOOLS_REGISTRY.length + 1 + CATEGORIES.length;
-  const publishedArticles = getPublishedBlogArticles();
-  const articleUrls =
-    publishedArticles.length +
-    SUPPORTED_LOCALES.filter((l) => l.code !== 'en').reduce(
-      (sum, l) =>
-        sum + getPublishedArticleCount(l.code as NonDefaultLocale),
-      0
-    );
-  const expectedTotal = basePages * SUPPORTED_LOCALES.length + enOnlyRoutes.length + articleUrls;
+    STATIC_ROUTES.length - enOnlyRoutes.length + CATEGORIES.length + TOOLS_REGISTRY.length;
+  const expectedTotal = basePages * SUPPORTED_LOCALES.length + enOnlyRoutes.length;
   if (pages.length !== expectedTotal) {
     throw new Error(
-      `Prerender incomplete: ${pages.length} pages, expected ${expectedTotal} (${basePages} base pages x ${SUPPORTED_LOCALES.length} locales + ${enOnlyRoutes.length} EN-only pages + ${articleUrls} article URLs).`
+      `Prerender incomplete: ${pages.length} pages, expected ${expectedTotal} (${basePages} base pages x ${SUPPORTED_LOCALES.length} locales + ${enOnlyRoutes.length} EN-only pages).`
     );
   }
   const seen = new Set<string>();
@@ -1188,19 +892,7 @@ async function prerender(): Promise<void> {
     }
     if (page.props.alternates) {
       const altCount = page.props.alternates.length;
-      if (page.isArticle) {
-        // Articles: hreflang covers published locales only (2–12),
-        // always including en-US + x-default.
-        if (altCount < 2 || altCount > SUPPORTED_LOCALES.length + 1) {
-          throw new Error(
-            `${page.path} has ${altCount} hreflang alternates, expected 2–${SUPPORTED_LOCALES.length + 1} (published locales only).`
-          );
-        }
-        const langs = new Set(page.props.alternates.map((a) => a.hreflang));
-        if (!langs.has('en-US') || !langs.has('x-default')) {
-          throw new Error(`${page.path} hreflang must include en-US and x-default.`);
-        }
-      } else if (enOnlyPaths.some((p) => page.path === p)) {
+      if (enOnlyPaths.some((p) => page.path === p)) {
         // EN-only static pages have 2 alternates (en-US + x-default).
         if (altCount !== 2) {
           throw new Error(
@@ -1263,10 +955,7 @@ async function prerender(): Promise<void> {
     [
       '// AUTO-GENERATED by scripts/prerender-meta.ts (run at build time).',
       '// Do not edit by hand — it is regenerated on every build.',
-      '// All known page routes (6,001 sitemap URLs).',
-      '// EN-slug article URLs under non-EN locales are deliberately NOT',
-      '// included (H-1, Report C) — they have no prerendered file and',
-      '// must 404 via the middleware instead of serving the homepage.',
+      '// All known page routes (1,700 URLs).',
       '// Used by functions/_middleware.ts to return a real 404 for unknown paths.',
       '',
       'export const KNOWN_ROUTES: ReadonlySet<string> = new Set([',
@@ -1295,27 +984,8 @@ async function prerender(): Promise<void> {
     `Static bodies (Fix H-1): ${(bodyBytes / 1024 / 1024).toFixed(1)} MB total across ${written} pages.`
   );
   console.log(
-    `Preloads: locale chunks for ${[...localePreloadCache.values()].filter((f) => f.length > 0).length}/${SUPPORTED_LOCALES.length - 1} non-EN locales; tool chunks for ${resolvedToolIds.size}/${TOOLS_REGISTRY.length} tools; article chunks for ${resolvedArticleIds.size}/${publishedArticles.length} EN articles; localized article chunks for ${resolvedLocalizedArticles.size}/${publishedArticles.length * (SUPPORTED_LOCALES.length - 1)} (locale, article) pairs.`
+    `Preloads: locale chunks for ${[...localePreloadCache.values()].filter((f) => f.length > 0).length}/${SUPPORTED_LOCALES.length - 1} non-EN locales; tool chunks for ${resolvedToolIds.size}/${TOOLS_REGISTRY.length} tools.`
   );
-  if (resolvedArticleIds.size !== publishedArticles.length) {
-    const missingArticles = publishedArticles
-      .filter((article) => !resolvedArticleIds.has(article.id))
-      .map((article) => article.id);
-    console.warn(
-      `WARNING: article-chunk preload missing for ${missingArticles.length} article(s): ${missingArticles.join(', ')}`
-    );
-  }
-  const expectedLocalized = publishedArticles.length * (SUPPORTED_LOCALES.length - 1);
-  if (resolvedLocalizedArticles.size !== expectedLocalized) {
-    const missingLocalized = publishedArticles.flatMap((article) =>
-      SUPPORTED_LOCALES.filter((l) => l.code !== 'en')
-        .filter((l) => !resolvedLocalizedArticles.has(`${l.code}:${article.id}`))
-        .map((l) => `${l.code}:${article.id}`)
-    );
-    console.warn(
-      `WARNING: localized article-chunk preload missing for ${missingLocalized.length} (locale, article) pair(s): ${missingLocalized.slice(0, 10).join(', ')}${missingLocalized.length > 10 ? ', …' : ''}`
-    );
-  }
 }
 
 prerender().catch((err) => {

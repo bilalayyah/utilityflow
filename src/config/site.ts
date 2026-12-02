@@ -23,7 +23,6 @@ export const STATIC_ROUTES = [  { path: '/', label: 'Home', changefreq: 'weekly'
 export const NAV_LINKS = [
   { label: 'Tools', to: '/tools/' },
   { label: 'Categories', to: '/#categories' },
-  { label: 'Blog', to: '/blog/' },
   { label: 'About', to: '/about/' },
   { label: 'Contact', to: '/contact/' },
 ] as const;

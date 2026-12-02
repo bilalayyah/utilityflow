@@ -78,14 +78,6 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to={localizeStaticPath('/blog/', locale)}
-                  className="hover:text-[#0B7A59] transition-colors underline-offset-4 hover:underline dark:hover:text-[#34D399]"
-                >
-                  {t.footer.blog}
-                </Link>
-              </li>
-              <li>
-                <Link
                   to={localizeStaticPath('/about/', locale)}
                   className="hover:text-[#0B7A59] transition-colors underline-offset-4 hover:underline dark:hover:text-[#34D399]"
                 >

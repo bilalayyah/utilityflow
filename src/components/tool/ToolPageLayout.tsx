@@ -14,7 +14,6 @@ import { buildToolNameEntries, linkifyToolNames } from '../../utils/linkifyToolN
 import { trackEvent } from '../../utils/analytics';
 import { Breadcrumbs, buildBreadcrumbSchema } from '../common/Breadcrumbs';
 import { FAQAccordion, buildFaqSchema } from '../common/FAQAccordion';
-import { ToolRelatedArticles } from '../blog/ToolRelatedArticles';
 import { SeoHead } from '../seo/SeoHead';
 import { PASTEL_PALETTES, pastelForKey } from './pastel';
 import { RelatedTools } from './RelatedTools';
@@ -196,21 +195,6 @@ export function ToolPageLayout({ tool, children }: ToolPageLayoutProps) {
         >
           {children}
         </section>
-
-        {/* Internal linking (audit fix #1): the tool's 3 articles.
-            CLS (2026-11-24, measured): this section MUST sit directly
-            under the workbench, above the guide grid — NOT below it. The
-            guide sections load async (loadToolDetail, after first paint)
-            and grow the grid from ~0 to 2,500–4,500px; when this section
-            sat below the grid it was visible in the viewport mid-load
-            (y≈666 on merge-pdf desktop) and the guide pop-in shoved it
-            below the fold — CLS 0.223 of the 0.281 total. Above the grid
-            its position depends only on the header + workbench, both
-            stable once the tool chunk loads (fallback height is matched
-            per tool in ToolPage.tsx), so the guide pop-in below it moves
-            nothing visible. Mirrors the static prerender
-            (scripts/prerender-body.ts renderToolBody). */}
-        <ToolRelatedArticles toolId={tool.id} locale={locale} />
 
         {/* Structured Educational & SEO Guide Sections */}
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10">

@@ -52,19 +52,6 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   '/pdf-merger': '/merge-pdf/',
   '/categories/text-writing/': '/category/text-writing-tools/',
   '/categories/text-writing': '/category/text-writing-tools/',
-  // GSC 2026-11-26: stale localized blog slugs → current slugs.
-  '/ko/blog/jipeiji-jpg-ro-byeonhwan/':
-    '/ko/blog/png-jpg-webp-byeonhwan-haneun-beob/',
-  '/ko/blog/jipeiji-jpg-ro-byeonhwan':
-    '/ko/blog/png-jpg-webp-byeonhwan-haneun-beob/',
-  '/pt/blog/por-que-a-pagina-do-pdf-esta-de-lado/':
-    '/pt/blog/por-que-paginas-pdf-de-lado-correcao/',
-  '/pt/blog/por-que-a-pagina-do-pdf-esta-de-lado':
-    '/pt/blog/por-que-paginas-pdf-de-lado-correcao/',
-  '/de/blog/so-bearbeiten-sie-ein-pdf/':
-    '/de/blog/pdf-metadaten-ansehen-und-bearbeiten-anleitung/',
-  '/de/blog/so-bearbeiten-sie-ein-pdf':
-    '/de/blog/pdf-metadaten-ansehen-und-bearbeiten-anleitung/',
 };
 
 interface MiddlewareContext {
@@ -140,6 +127,56 @@ function rewrite404Head(html: string): string {
   return html.slice(0, start) + openTag + head + '</head>' + html.slice(start + headMatch[0].length);
 }
 
+// DELETE-ALL-BLOG (2026-12-02): the whole /blog/ section was removed.
+// Removed blog URLs get a real HTTP 410 Gone (same shell-rewrite approach
+// as the 404 above — dedicated Gone title/description, home SEO tags
+// stripped, no canonical). NOTE: Cloudflare Pages _redirects does NOT
+// support 410 (only 301/302/303/307/308 + 200 rewrites; a 410 line there
+// is silently ignored), so the middleware Function is the ONLY 410 path.
+const GONE_TITLE = 'Page Gone (410) | UtilityFlow';
+const GONE_DESCRIPTION =
+  'This blog page was removed. Browse all 87 free UtilityFlow tools instead.';
+
+function rewrite410Head(html: string): string {
+  const headMatch = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i);
+  if (!headMatch) return html;
+  let head = headMatch[1];
+
+  const titleTag = `<title>${GONE_TITLE}</title>`;
+  if (/<title>[\s\S]*?<\/title>/i.test(head)) {
+    head = head.replace(/<title>[\s\S]*?<\/title>/i, titleTag);
+  } else {
+    head = `${titleTag}\n    ${head}`;
+  }
+
+  const descriptionTag = `<meta name="description" content="${GONE_DESCRIPTION}" />`;
+  if (/<meta[^>]*\bname="description"[^>]*>/i.test(head)) {
+    head = head.replace(/<meta[^>]*\bname="description"[^>]*>/i, descriptionTag);
+  } else {
+    head = head.replace(/<\/title>/i, `</title>\n    ${descriptionTag}`);
+  }
+  const robotsTag = '<meta name="robots" content="noindex, follow" />';
+  if (/<meta[^>]*\bname="robots"[^>]*>/i.test(head)) {
+    head = head.replace(/<meta[^>]*\bname="robots"[^>]*>/i, robotsTag);
+  } else {
+    head = head.replace(/<\/title>/i, `</title>\n    ${robotsTag}`);
+  }
+
+  head = head.replace(/<link[^>]*\brel="canonical"[^>]*>/gi, '');
+  head = head.replace(/<link[^>]*\brel="alternate"[^>]*>/gi, '');
+  head = head.replace(/<meta[^>]*\bname="keywords"[^>]*>/gi, '');
+  head = head.replace(/<meta[^>]*\bproperty="og:[^"]*"[^>]*>/gi, '');
+  head = head.replace(/<meta[^>]*\bname="twitter:[^"]*"[^>]*>/gi, '');
+  head = head.replace(/<script[^>]*\btype="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, '');
+
+  const openTag = headMatch[0].slice(0, headMatch[0].indexOf(headMatch[1]));
+  const start = headMatch.index!;
+  return html.slice(0, start) + openTag + head + '</head>' + html.slice(start + headMatch[0].length);
+}
+
+const GONE_H1 =
+  '<h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">Page Gone</h1>';
+
 // O-2 (revised, Report C L-1): the SPA shell returned by context.next()
 // is the HOME prerender, so its body carries the home hero H1 ("Free
 // Online Tools Built for Speed and Privacy.") — wrong on a 404 URL for
@@ -153,8 +190,42 @@ function rewrite404Head(html: string): string {
 const NOT_FOUND_H1 =
   '<h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">Page Not Found</h1>';
 
-function replaceHomeHeroH1(html: string): string {
-  return html.replace(/<h1[^>]*>[\s\S]*?<\/h1>/i, NOT_FOUND_H1);
+function replaceHomeHeroH1(html: string, h1: string): string {
+  return html.replace(/<h1[^>]*>[\s\S]*?<\/h1>/i, h1);
+}
+
+// DELETE-ALL-BLOG (2026-12-02): every path under /blog/ in any locale is
+// gone (EN /blog/... + /<locale>/blog/... for the 16 non-EN locales).
+// No legitimate /blog/ URL remains, so the pattern is exactly the
+// removed set. Checked AFTER the KNOWN_ROUTES passthrough (blog URLs are
+// no longer known routes) and BEFORE the 404 block.
+const NON_EN_LOCALES = [
+  'es',
+  'pt',
+  'de',
+  'fr',
+  'ja',
+  'id',
+  'it',
+  'ru',
+  'ko',
+  'zh',
+  'ar',
+  'hi',
+  'tr',
+  'vi',
+  'bn',
+  'ur',
+];
+
+function isRemovedBlogPath(pathname: string): boolean {
+  if (pathname === '/blog' || pathname === '/blog/') return true;
+  if (pathname.startsWith('/blog/')) return true;
+  for (const locale of NON_EN_LOCALES) {
+    if (pathname === `/${locale}/blog` || pathname === `/${locale}/blog/`) return true;
+    if (pathname.startsWith(`/${locale}/blog/`)) return true;
+  }
+  return false;
 }
 
 export async function onRequest(context: MiddlewareContext): Promise<Response> {
@@ -219,6 +290,24 @@ export async function onRequest(context: MiddlewareContext): Promise<Response> {
 
   if (KNOWN_ROUTES.has(pathname)) return context.next();
 
+  // Removed blog URL: serve the SPA shell with a real 410 Gone status
+  // (same approach as the 404 below — dedicated Gone head + H1, no-store,
+  // drop the shell's stale content-length). The client-side router has no
+  // blog routes, so the shell's NotFound page would otherwise render
+  // under a 410; the rewritten head + H1 carry the correct Gone message
+  // for crawlers even before React mounts.
+  if (isRemovedBlogPath(pathname)) {
+    const goneRes = await context.next();
+    const goneHeaders = new Headers(goneRes.headers);
+    goneHeaders.set('cache-control', 'no-store');
+    goneHeaders.delete('content-length');
+    const goneShell = await goneRes.text();
+    return new Response(replaceHomeHeroH1(rewrite410Head(goneShell), GONE_H1), {
+      status: 410,
+      headers: goneHeaders,
+    });
+  }
+
   // Unknown path: serve the SPA shell with a real 404 status (and don't
   // let edge caches keep the 404 around). The shell's <head> is rewritten
   // to a dedicated 404 head (M-1) so crawlers never see the home page's
@@ -232,5 +321,5 @@ export async function onRequest(context: MiddlewareContext): Promise<Response> {
   headers.set('cache-control', 'no-store');
   headers.delete('content-length');
   const shell = await res.text();
-  return new Response(replaceHomeHeroH1(rewrite404Head(shell)), { status: 404, headers });
+  return new Response(replaceHomeHeroH1(rewrite404Head(shell), NOT_FOUND_H1), { status: 404, headers });
 }

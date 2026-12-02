@@ -1,8 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AboutPage } from './pages/AboutPage';
-import { ArticlePage } from './pages/ArticlePage';
-import { BlogCategoryPage } from './pages/BlogCategoryPage';
-import { BlogHomePage } from './pages/BlogHomePage';
 import { CategoryPage } from './pages/CategoryPage';
 import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
@@ -34,12 +31,6 @@ export default function App() {
             <Route path="/privacy-policy/" element={<PrivacyPolicyPage />} />
             <Route path="/terms-of-service" element={<TermsOfServicePage />} />
             <Route path="/terms-of-service/" element={<TermsOfServicePage />} />
-                        <Route path="/blog" element={<BlogHomePage />} />
-            <Route path="/blog/" element={<BlogHomePage />} />
-            <Route path="/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/:toolSlug" element={<ToolPage />} />
             <Route path="/:toolSlug/" element={<ToolPage />} />
 
@@ -58,12 +49,6 @@ export default function App() {
             <Route path="/es/politica-de-privacidad/" element={<PrivacyPolicyPage />} />
             <Route path="/es/terminos-de-servicio" element={<TermsOfServicePage />} />
             <Route path="/es/terminos-de-servicio/" element={<TermsOfServicePage />} />
-                        <Route path="/es/blog" element={<BlogHomePage />} />
-            <Route path="/es/blog/" element={<BlogHomePage />} />
-            <Route path="/es/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/es/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/es/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/es/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/es/:toolSlug" element={<ToolPage />} />
             <Route path="/es/:toolSlug/" element={<ToolPage />} />
 
@@ -82,12 +67,6 @@ export default function App() {
             <Route path="/pt/politica-de-privacidade/" element={<PrivacyPolicyPage />} />
             <Route path="/pt/termos-de-servico" element={<TermsOfServicePage />} />
             <Route path="/pt/termos-de-servico/" element={<TermsOfServicePage />} />
-                        <Route path="/pt/blog" element={<BlogHomePage />} />
-            <Route path="/pt/blog/" element={<BlogHomePage />} />
-            <Route path="/pt/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/pt/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/pt/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/pt/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/pt/:toolSlug" element={<ToolPage />} />
             <Route path="/pt/:toolSlug/" element={<ToolPage />} />
 
@@ -106,12 +85,6 @@ export default function App() {
             <Route path="/fr/politique-de-confidentialite/" element={<PrivacyPolicyPage />} />
             <Route path="/fr/conditions-d-utilisation" element={<TermsOfServicePage />} />
             <Route path="/fr/conditions-d-utilisation/" element={<TermsOfServicePage />} />
-                        <Route path="/fr/blog" element={<BlogHomePage />} />
-            <Route path="/fr/blog/" element={<BlogHomePage />} />
-            <Route path="/fr/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/fr/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/fr/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/fr/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/fr/:toolSlug" element={<ToolPage />} />
             <Route path="/fr/:toolSlug/" element={<ToolPage />} />
 
@@ -130,12 +103,6 @@ export default function App() {
             <Route path="/de/datenschutzerklaerung/" element={<PrivacyPolicyPage />} />
             <Route path="/de/nutzungsbedingungen" element={<TermsOfServicePage />} />
             <Route path="/de/nutzungsbedingungen/" element={<TermsOfServicePage />} />
-                        <Route path="/de/blog" element={<BlogHomePage />} />
-            <Route path="/de/blog/" element={<BlogHomePage />} />
-            <Route path="/de/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/de/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/de/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/de/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/de/:toolSlug" element={<ToolPage />} />
             <Route path="/de/:toolSlug/" element={<ToolPage />} />
 
@@ -154,12 +121,6 @@ export default function App() {
             <Route path="/it/informativa-sulla-privacy/" element={<PrivacyPolicyPage />} />
             <Route path="/it/termini-di-servizio" element={<TermsOfServicePage />} />
             <Route path="/it/termini-di-servizio/" element={<TermsOfServicePage />} />
-                        <Route path="/it/blog" element={<BlogHomePage />} />
-            <Route path="/it/blog/" element={<BlogHomePage />} />
-            <Route path="/it/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/it/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/it/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/it/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/it/:toolSlug" element={<ToolPage />} />
             <Route path="/it/:toolSlug/" element={<ToolPage />} />
 
@@ -178,12 +139,6 @@ export default function App() {
             <Route path="/id/kebijakan-privasi/" element={<PrivacyPolicyPage />} />
             <Route path="/id/syarat-layanan" element={<TermsOfServicePage />} />
             <Route path="/id/syarat-layanan/" element={<TermsOfServicePage />} />
-                        <Route path="/id/blog" element={<BlogHomePage />} />
-            <Route path="/id/blog/" element={<BlogHomePage />} />
-            <Route path="/id/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/id/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/id/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/id/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/id/:toolSlug" element={<ToolPage />} />
             <Route path="/id/:toolSlug/" element={<ToolPage />} />
 
@@ -202,12 +157,6 @@ export default function App() {
             <Route path="/ru/politika-konfidentsialnosti/" element={<PrivacyPolicyPage />} />
             <Route path="/ru/usloviya-ispolzovaniya" element={<TermsOfServicePage />} />
             <Route path="/ru/usloviya-ispolzovaniya/" element={<TermsOfServicePage />} />
-                        <Route path="/ru/blog" element={<BlogHomePage />} />
-            <Route path="/ru/blog/" element={<BlogHomePage />} />
-            <Route path="/ru/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/ru/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/ru/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/ru/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/ru/:toolSlug" element={<ToolPage />} />
             <Route path="/ru/:toolSlug/" element={<ToolPage />} />
 
@@ -226,12 +175,6 @@ export default function App() {
             <Route path="/ja/puraibashi-porishi/" element={<PrivacyPolicyPage />} />
             <Route path="/ja/riyo-kiyaku" element={<TermsOfServicePage />} />
             <Route path="/ja/riyo-kiyaku/" element={<TermsOfServicePage />} />
-                        <Route path="/ja/blog" element={<BlogHomePage />} />
-            <Route path="/ja/blog/" element={<BlogHomePage />} />
-            <Route path="/ja/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/ja/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/ja/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/ja/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/ja/:toolSlug" element={<ToolPage />} />
             <Route path="/ja/:toolSlug/" element={<ToolPage />} />
 
@@ -250,12 +193,6 @@ export default function App() {
             <Route path="/ko/peuraibeosi-jeongchaek/" element={<PrivacyPolicyPage />} />
             <Route path="/ko/iyong-yagwan" element={<TermsOfServicePage />} />
             <Route path="/ko/iyong-yagwan/" element={<TermsOfServicePage />} />
-                        <Route path="/ko/blog" element={<BlogHomePage />} />
-            <Route path="/ko/blog/" element={<BlogHomePage />} />
-            <Route path="/ko/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/ko/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/ko/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/ko/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/ko/:toolSlug" element={<ToolPage />} />
             <Route path="/ko/:toolSlug/" element={<ToolPage />} />
 
@@ -274,12 +211,6 @@ export default function App() {
             <Route path="/zh/yinsi-zhengce/" element={<PrivacyPolicyPage />} />
             <Route path="/zh/shiyong-tiaokuan" element={<TermsOfServicePage />} />
             <Route path="/zh/shiyong-tiaokuan/" element={<TermsOfServicePage />} />
-                        <Route path="/zh/blog" element={<BlogHomePage />} />
-            <Route path="/zh/blog/" element={<BlogHomePage />} />
-            <Route path="/zh/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/zh/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/zh/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/zh/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/zh/:toolSlug" element={<ToolPage />} />
             <Route path="/zh/:toolSlug/" element={<ToolPage />} />
 
@@ -299,12 +230,6 @@ export default function App() {
             <Route path="/hi/gopniyata-neeti/" element={<PrivacyPolicyPage />} />
             <Route path="/hi/sewa-ki-shartein" element={<TermsOfServicePage />} />
             <Route path="/hi/sewa-ki-shartein/" element={<TermsOfServicePage />} />
-                        <Route path="/hi/blog" element={<BlogHomePage />} />
-            <Route path="/hi/blog/" element={<BlogHomePage />} />
-            <Route path="/hi/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/hi/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/hi/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/hi/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/hi/:toolSlug" element={<ToolPage />} />
             <Route path="/hi/:toolSlug/" element={<ToolPage />} />
             {/* Arabic (ar) routes — same components, locale from URL */}
@@ -322,12 +247,6 @@ export default function App() {
             <Route path="/ar/siyasat-al-khususiyya/" element={<PrivacyPolicyPage />} />
             <Route path="/ar/shurut-al-khidma" element={<TermsOfServicePage />} />
             <Route path="/ar/shurut-al-khidma/" element={<TermsOfServicePage />} />
-            <Route path="/ar/blog" element={<BlogHomePage />} />
-            <Route path="/ar/blog/" element={<BlogHomePage />} />
-            <Route path="/ar/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/ar/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/ar/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/ar/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/ar/:toolSlug" element={<ToolPage />} />
             <Route path="/ar/:toolSlug/" element={<ToolPage />} />
             {/* Turkish (tr) routes — same components, locale from URL */}
@@ -345,12 +264,6 @@ export default function App() {
             <Route path="/tr/gizlilik-politikasi/" element={<PrivacyPolicyPage />} />
             <Route path="/tr/kullanim-sartlari" element={<TermsOfServicePage />} />
             <Route path="/tr/kullanim-sartlari/" element={<TermsOfServicePage />} />
-            <Route path="/tr/blog" element={<BlogHomePage />} />
-            <Route path="/tr/blog/" element={<BlogHomePage />} />
-            <Route path="/tr/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/tr/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/tr/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/tr/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/tr/:toolSlug" element={<ToolPage />} />
             <Route path="/tr/:toolSlug/" element={<ToolPage />} />
             {/* Vietnamese (vi) routes — same components, locale from URL */}
@@ -368,12 +281,6 @@ export default function App() {
             <Route path="/vi/chinh-sach-bao-mat/" element={<PrivacyPolicyPage />} />
             <Route path="/vi/dieu-khoan-dich-vu" element={<TermsOfServicePage />} />
             <Route path="/vi/dieu-khoan-dich-vu/" element={<TermsOfServicePage />} />
-            <Route path="/vi/blog" element={<BlogHomePage />} />
-            <Route path="/vi/blog/" element={<BlogHomePage />} />
-            <Route path="/vi/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/vi/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/vi/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/vi/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/vi/:toolSlug" element={<ToolPage />} />
             <Route path="/vi/:toolSlug/" element={<ToolPage />} />
             {/* Bengali (bn) routes — same components, locale from URL */}
@@ -391,12 +298,6 @@ export default function App() {
             <Route path="/bn/goponiyota-niti/" element={<PrivacyPolicyPage />} />
             <Route path="/bn/sebar-shortaboli" element={<TermsOfServicePage />} />
             <Route path="/bn/sebar-shortaboli/" element={<TermsOfServicePage />} />
-            <Route path="/bn/blog" element={<BlogHomePage />} />
-            <Route path="/bn/blog/" element={<BlogHomePage />} />
-            <Route path="/bn/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/bn/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/bn/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/bn/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/bn/:toolSlug" element={<ToolPage />} />
             <Route path="/bn/:toolSlug/" element={<ToolPage />} />
             {/* Urdu (ur) routes — same components, locale from URL */}
@@ -414,12 +315,6 @@ export default function App() {
             <Route path="/ur/razdari-ki-policy/" element={<PrivacyPolicyPage />} />
             <Route path="/ur/sharaait-o-zawabit" element={<TermsOfServicePage />} />
             <Route path="/ur/sharaait-o-zawabit/" element={<TermsOfServicePage />} />
-            <Route path="/ur/blog" element={<BlogHomePage />} />
-            <Route path="/ur/blog/" element={<BlogHomePage />} />
-            <Route path="/ur/blog/category/:categorySlug" element={<BlogCategoryPage />} />
-            <Route path="/ur/blog/category/:categorySlug/" element={<BlogCategoryPage />} />
-            <Route path="/ur/blog/:articleSlug" element={<ArticlePage />} />
-            <Route path="/ur/blog/:articleSlug/" element={<ArticlePage />} />
             <Route path="/ur/:toolSlug" element={<ToolPage />} />
             <Route path="/ur/:toolSlug/" element={<ToolPage />} />
             <Route path="*" element={<NotFoundPage />} />

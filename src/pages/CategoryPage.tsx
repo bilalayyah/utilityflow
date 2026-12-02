@@ -3,7 +3,6 @@ import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Breadcrumbs, buildBreadcrumbSchema } from '../components/common/Breadcrumbs';
 import { CategoryIcon } from '../components/common/CategoryIcon';
-import { CategoryGuides } from '../components/blog/CategoryGuides';
 import { FAQAccordion } from '../components/common/FAQAccordion';
 import { SeoHead } from '../components/seo/SeoHead';
 import { PASTEL_PALETTES, pastelForKey } from '../components/tool/pastel';
@@ -221,8 +220,6 @@ export function CategoryPage() {
             />
           </section>
         )}
-
-        <CategoryGuides categoryId={category.id} locale={locale} />
 
         <section aria-labelledby="other-categories-heading" className="pt-10 border-t border-[#E5E5EA] dark:border-[#243247]">
           <h2 id="other-categories-heading" className="text-xl font-bold text-[#1D1D1F] mb-5 dark:text-[#F1F5F9]">

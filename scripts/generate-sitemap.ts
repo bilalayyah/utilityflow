@@ -29,24 +29,6 @@ import { UR_TOOL_OVERRIDES } from '../src/locales/ur/tools';
 import type { ToolLocaleOverride } from '../src/locales/types';
 import { CATEGORIES } from '../src/registry/categories';
 import { TOOLS_REGISTRY } from '../src/registry/toolsRegistry';
-import { BLOG_ARTICLES } from '../src/registry/blogArticles';
-import { ES_ARTICLE_OVERRIDES } from '../src/locales/es/blog';
-import { DE_ARTICLE_OVERRIDES } from '../src/locales/de/blog';
-import { FR_ARTICLE_OVERRIDES } from '../src/locales/fr/blog';
-import { ID_ARTICLE_OVERRIDES } from '../src/locales/id/blog';
-import { IT_ARTICLE_OVERRIDES } from '../src/locales/it/blog';
-import { PT_ARTICLE_OVERRIDES } from '../src/locales/pt/blog';
-import { RU_ARTICLE_OVERRIDES } from '../src/locales/ru/blog';
-import { JA_ARTICLE_OVERRIDES } from '../src/locales/ja/blog';
-import { KO_ARTICLE_OVERRIDES } from '../src/locales/ko/blog';
-import { ZH_ARTICLE_OVERRIDES } from '../src/locales/zh/blog';
-import { HI_ARTICLE_OVERRIDES } from '../src/locales/hi/blog';
-import { AR_ARTICLE_OVERRIDES } from '../src/locales/ar/blog';
-import { TR_ARTICLE_OVERRIDES } from '../src/locales/tr/blog';
-import { VI_ARTICLE_OVERRIDES } from '../src/locales/vi/blog';
-import { BN_ARTICLE_OVERRIDES } from '../src/locales/bn/blog';
-import { UR_ARTICLE_OVERRIDES } from '../src/locales/ur/blog';
-import type { ArticleLocaleOverride } from '../src/locales/types';
 
 interface SitemapAlternate {
   hreflang: string;
@@ -55,11 +37,9 @@ interface SitemapAlternate {
 
 interface SitemapEntry {
   loc: string;
-  /** Content date. Articles: publishedAt / updatedAt (their true content
-   * date). Non-article pages (tools, categories, home, static): the build
-   * date (M-1, Report C) — they have no per-page content date in the
-   * data, so the sitemap carries the date the page was (re)generated.
-   * The build date is never applied to articles (audit #8). */
+  /** Build date (M-1, Report C) — pages have no per-page content date
+   * in the data, so the sitemap carries the date the page was
+   * (re)generated. */
   lastmod?: string;
   changefreq: string;
   priority: string;
@@ -85,29 +65,6 @@ const TOOL_OVERRIDES_BY_LOCALE: Record<string, Record<string, ToolLocaleOverride
   ur: UR_TOOL_OVERRIDES,
 };
 
-/** Blog article overrides per locale (Batch 2). Empty until Batch 4 (localization). */
-const ARTICLE_OVERRIDES_BY_LOCALE: Record<
-  string,
-  Record<string, ArticleLocaleOverride>
-> = {
-  es: ES_ARTICLE_OVERRIDES,
-  pt: PT_ARTICLE_OVERRIDES,
-  fr: FR_ARTICLE_OVERRIDES,
-  de: DE_ARTICLE_OVERRIDES,
-  it: IT_ARTICLE_OVERRIDES,
-  id: ID_ARTICLE_OVERRIDES,
-  ru: RU_ARTICLE_OVERRIDES,
-  ja: JA_ARTICLE_OVERRIDES,
-  ko: KO_ARTICLE_OVERRIDES,
-  zh: ZH_ARTICLE_OVERRIDES,
-  hi: HI_ARTICLE_OVERRIDES,
-  ar: AR_ARTICLE_OVERRIDES,
-  tr: TR_ARTICLE_OVERRIDES,
-  vi: VI_ARTICLE_OVERRIDES,
-  bn: BN_ARTICLE_OVERRIDES,
-  ur: UR_ARTICLE_OVERRIDES,
-};
-
 function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -131,14 +88,11 @@ function generateSitemap(): void {
   }
   const siteOrigin = envOrigin || SITE_CONFIG.defaultOrigin;
 
-  // M-1 (Master Audit Report C): non-article pages (home, tools, hubs,
-  // categories, static) previously carried no <lastmod> at all (1,768
-  // URLs). They have no per-page content date in the data, so they are
-  // stamped with the build date — the date this sitemap (and the
-  // prerendered page) was generated. Articles keep their true content
-  // date (updatedAt ?? publishedAt) below; the build date is never
-  // applied to articles (audit #8: it would overwrite their real
-  // publish dates on every deploy).
+  // M-1 (Master Audit Report C): pages (home, tools, hubs, categories,
+  // static) previously carried no <lastmod> at all (1,768 URLs). They
+  // have no per-page content date in the data, so they are stamped with
+  // the build date — the date this sitemap (and the prerendered page)
+  // was generated.
   const buildDate = new Date().toISOString().slice(0, 10);
 
   const entries: SitemapEntry[] = [];
@@ -147,10 +101,8 @@ function generateSitemap(): void {
    * Push the EN entry and one twin per translated locale, each carrying
    * hreflang alternates for every locale (en + translated + x-default).
    * localizedPaths maps locale code -> localized path (EN path is the key).
-   * lastmod is the page's CONTENT date (articles: publishedAt/updatedAt).
-   * Non-article pages (tools, categories, home, static) carry the build
-   * date as lastmod (M-1, Report C) — they have no per-page content date
-   * in the data. The build date is never applied to articles (audit #8).
+   * lastmod is the build date (M-1, Report C) — pages have no per-page
+   * content date in the data.
    */
   const addMultilingual = (
     enPath: string,
@@ -218,77 +170,15 @@ function generateSitemap(): void {
     addMultilingual(`/${tool.slug}/`, localized, 'weekly', '0.8', buildDate);
   }
 
-  // Blog home (Batch 2): /blog/ in every locale ("blog" in all locales).
-  {
-    const localized: Partial<Record<LocaleCode, string>> = {};
-    for (const locale of SUPPORTED_LOCALES) {
-      if (locale.code === 'en') continue;
-      const p = STATIC_PATHS['/blog/']?.[locale.code];
-      if (p) localized[locale.code] = p;
-    }
-    addMultilingual('/blog/', localized, 'weekly', '0.9', buildDate);
-  }
-
-  // Blog categories (Batch 2): /blog/category/<slug>/ (EN) and
-  // /<locale>/blog/category/<localized-slug>/ (localized). The segment
-  // word "category" is English in every locale (like "blog"); the
-  // category slug itself is localized.
-  for (const category of CATEGORIES) {
-    const localized: Partial<Record<LocaleCode, string>> = {};
-    for (const locale of SUPPORTED_LOCALES) {
-      if (locale.code === 'en') continue;
-      const slug = CATEGORY_LOCALE_SLUGS[locale.code]?.[category.id];
-      if (slug) {
-        localized[locale.code] = `${locale.pathPrefix}/blog/category/${slug}/`;
-      }
-    }
-    addMultilingual(`/blog/category/${category.slug}/`, localized, 'weekly', '0.8', buildDate);
-  }
-
-  // Blog articles (Batch 3+): only status "published" articles, in every
-  // locale where that article's translation is published. An article
-  // published only in EN gets an EN entry with just en + x-default
-  // hreflang; a fully translated article gets all 18 alternates.
-  for (const article of BLOG_ARTICLES) {
-    if (article.status !== 'published') continue;
-    const localized: Partial<Record<LocaleCode, string>> = {};
-    for (const locale of SUPPORTED_LOCALES) {
-      if (locale.code === 'en') continue;
-      const slug = ARTICLE_OVERRIDES_BY_LOCALE[locale.code]?.[article.id]?.slug;
-      if (slug) localized[locale.code] = `${locale.pathPrefix}/blog/${slug}/`;
-    }
-    addMultilingual(
-      `/blog/${article.en.slug}/`,
-      localized,
-      'weekly',
-      '0.7',
-      article.updatedAt ?? article.publishedAt
-    );
-  }
-
   // Build-time completeness assertions: a silently incomplete sitemap
   // (a locale dropped, a tool missing its slug) must fail the build
   // instead of shipping. Every page exists in every locale, so the counts
   // are exact, not approximate.
+  // DELETE-ALL-BLOG (2026-12-02): the whole /blog/ section is gone
+  // (4,369 URLs: 4,233 articles + 119 categories + 17 homes). No blog
+  // pages are enumerated above, so the counts below are tools +
+  // categories + static routes only.
   //
-  // Blog pages per locale: 1 home + 7 categories = 8 (exist in all 17
-  // locales). Articles are per-locale: an article counts in a locale
-  // only when it is published there (EN: status "published"; non-EN:
-  // a translation override exists). 249 articles are published in EN
-  // and in each localized locale (4,233 article URLs); the total is
-  // 6,001 URLs.
-  const publishedArticles = BLOG_ARTICLES.filter((a) => a.status === 'published');
-  const articleCountByLocale = new Map<LocaleCode, number>();
-  for (const locale of SUPPORTED_LOCALES) {
-    if (locale.code === 'en') {
-      articleCountByLocale.set(locale.code, publishedArticles.length);
-    } else {
-      const n = publishedArticles.filter(
-        (a) => ARTICLE_OVERRIDES_BY_LOCALE[locale.code]?.[a.id]?.slug
-      ).length;
-      articleCountByLocale.set(locale.code, n);
-    }
-  }
   // EN-only static routes (none currently) exist in EN only, not in every
   // locale — count them as 1 URL each, not 17. All other base pages exist
   // in every locale, so they are counted x17.
@@ -297,24 +187,18 @@ function generateSitemap(): void {
   );
   const enOnlyPaths = enOnlyRoutes.map((route) => route.path);
   const basePages =
-    STATIC_ROUTES.length - enOnlyRoutes.length + CATEGORIES.length + TOOLS_REGISTRY.length + 1 + CATEGORIES.length;
-  const expectedTotal =
-    basePages * SUPPORTED_LOCALES.length +
-    enOnlyRoutes.length +
-    [...articleCountByLocale.values()].reduce((sum, n) => sum + n, 0);
+    STATIC_ROUTES.length - enOnlyRoutes.length + CATEGORIES.length + TOOLS_REGISTRY.length;
+  const expectedTotal = basePages * SUPPORTED_LOCALES.length + enOnlyRoutes.length;
   if (entries.length !== expectedTotal) {
     throw new Error(
-      `Sitemap incomplete: ${entries.length} URLs, expected ${expectedTotal} (${basePages} base pages x ${SUPPORTED_LOCALES.length} locales + ${enOnlyRoutes.length} EN-only URLs + ${[...articleCountByLocale.values()].reduce((sum, n) => sum + n, 0)} article URLs). A page or locale is missing slugs — check the locale overrides.`
+      `Sitemap incomplete: ${entries.length} URLs, expected ${expectedTotal} (${basePages} base pages x ${SUPPORTED_LOCALES.length} locales + ${enOnlyRoutes.length} EN-only URLs). A page or locale is missing slugs — check the locale overrides.`
     );
   }
   const nonEnPrefixes = SUPPORTED_LOCALES.filter((l) => l.code !== 'en').map(
     (l) => `${l.pathPrefix}/`
   );
   for (const locale of SUPPORTED_LOCALES) {
-    const expectedForLocale =
-      basePages +
-      (locale.code === 'en' ? enOnlyRoutes.length : 0) +
-      (articleCountByLocale.get(locale.code) ?? 0);
+    const expectedForLocale = basePages + (locale.code === 'en' ? enOnlyRoutes.length : 0);
     const n =
       locale.code === 'en'
         ? entries.filter((e) => !nonEnPrefixes.some((p) => e.loc.includes(p))).length
@@ -326,44 +210,22 @@ function generateSitemap(): void {
     }
   }
   for (const entry of entries) {
-    const isBlogArticle =
-      entry.loc.includes('/blog/') &&
-      !entry.loc.endsWith('/blog/') &&
-      !entry.loc.includes('/blog/category/');
-    if (isBlogArticle) {
-      // Articles: hreflang for exactly the published locales + x-default.
-      // An EN-only article has 2 alternates (en-US + x-default); a fully
-      // translated article has 12. Anything else is a bug.
+    // EN-only static pages (none currently) have 2 alternates (en-US +
+    // x-default). All other entries must have one alternate per locale
+    // + x-default.
+    const isEnOnlyStatic = enOnlyPaths.some((p) => entry.loc.endsWith(p));
+    if (isEnOnlyStatic) {
       const hasEn = entry.alternates.some((a) => a.hreflang === 'en-US');
       const hasXDefault = entry.alternates.some((a) => a.hreflang === 'x-default');
-      if (
-        entry.alternates.length < 2 ||
-        entry.alternates.length > SUPPORTED_LOCALES.length + 1 ||
-        !hasEn ||
-        !hasXDefault
-      ) {
+      if (entry.alternates.length !== 2 || !hasEn || !hasXDefault) {
         throw new Error(
-          `Sitemap article entry ${entry.loc} has ${entry.alternates.length} hreflang alternates (expected 2–${SUPPORTED_LOCALES.length + 1}, always including en-US and x-default).`
+          `Sitemap EN-only entry ${entry.loc} has ${entry.alternates.length} hreflang alternates (expected 2: en-US + x-default).`
         );
       }
-    } else {
-      // EN-only static pages (none currently) have 2 alternates (en-US +
-      // x-default), like EN-only articles. All other non-article entries
-      // must have one alternate per locale + x-default.
-      const isEnOnlyStatic = enOnlyPaths.some((p) => entry.loc.endsWith(p));
-      if (isEnOnlyStatic) {
-        const hasEn = entry.alternates.some((a) => a.hreflang === 'en-US');
-        const hasXDefault = entry.alternates.some((a) => a.hreflang === 'x-default');
-        if (entry.alternates.length !== 2 || !hasEn || !hasXDefault) {
-          throw new Error(
-            `Sitemap EN-only entry ${entry.loc} has ${entry.alternates.length} hreflang alternates (expected 2: en-US + x-default).`
-          );
-        }
-      } else if (entry.alternates.length !== SUPPORTED_LOCALES.length + 1) {
-        throw new Error(
-          `Sitemap entry ${entry.loc} has ${entry.alternates.length} hreflang alternates, expected ${SUPPORTED_LOCALES.length + 1} (${SUPPORTED_LOCALES.length} locales + x-default).`
-        );
-      }
+    } else if (entry.alternates.length !== SUPPORTED_LOCALES.length + 1) {
+      throw new Error(
+        `Sitemap entry ${entry.loc} has ${entry.alternates.length} hreflang alternates, expected ${SUPPORTED_LOCALES.length + 1} (${SUPPORTED_LOCALES.length} locales + x-default).`
+      );
     }
   }
 

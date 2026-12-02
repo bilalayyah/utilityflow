@@ -20,7 +20,6 @@ export function Header() {
   const NAV_ITEMS = [
     { label: t.nav.tools, to: localizeStaticPath('/tools/', locale) },
     { label: t.nav.categories, to: categoriesAnchor, anchor: true },
-    { label: t.nav.blog, to: localizeStaticPath('/blog/', locale) },
     { label: t.nav.about, to: localizeStaticPath('/about/', locale) },
     { label: t.nav.contact, to: localizeStaticPath('/contact/', locale) },
   ] as const;
