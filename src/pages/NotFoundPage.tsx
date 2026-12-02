@@ -1,22 +1,49 @@
 import { ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CategoryIcon } from '../components/common/CategoryIcon';
 import { SeoHead } from '../components/seo/SeoHead';
 import { ToolSearchBar } from '../components/tool/ToolSearchBar';
 import { pastelForKey } from '../components/tool/pastel';
 import { useLocale } from '../locales/LocaleContext';
-import { categoryHref, getLocaleInfo, localizeStaticPath } from '../locales/config';
+import { SUPPORTED_LOCALES, categoryHref, getLocaleInfo, localizeStaticPath } from '../locales/config';
 import { getLocalizedCategories } from '../locales/tools';
+
+// DELETE-ALL-BLOG (2026-12-02): every path under /blog/ in any locale is
+// gone (410). The middleware serves the 410 status + Gone head/H1, but the
+// client-side router has no blog routes, so this catch-all page renders for
+// those URLs too — without this check it would overwrite the Gone title/H1
+// with the 404 text once React mounts. Mirror the middleware's
+// isRemovedBlogPath exactly (EN /blog/... + /<locale>/blog/...).
+const NON_EN_LOCALE_CODES = SUPPORTED_LOCALES.map((l) => l.code).filter((c) => c !== 'en');
+
+function isRemovedBlogPath(pathname: string): boolean {
+  if (pathname === '/blog' || pathname === '/blog/') return true;
+  if (pathname.startsWith('/blog/')) return true;
+  for (const code of NON_EN_LOCALE_CODES) {
+    if (pathname === `/${code}/blog` || pathname === `/${code}/blog/`) return true;
+    if (pathname.startsWith(`/${code}/blog/`)) return true;
+  }
+  return false;
+}
+
+// Same English strings as the middleware's GONE_TITLE / GONE_DESCRIPTION /
+// GONE_H1, so the server-rendered shell and the client-rendered page agree.
+const GONE_TITLE = 'Page Gone (410) | UtilityFlow';
+const GONE_DESCRIPTION = 'This blog page was removed. Browse all 87 free UtilityFlow tools instead.';
+const GONE_EYEBROW = '410 Gone';
+const GONE_HEADING = 'Page Gone';
 
 export function NotFoundPage() {
   const { locale, t } = useLocale();
+  const { pathname } = useLocation();
+  const isGone = isRemovedBlogPath(pathname);
   const categories = getLocalizedCategories(locale);
 
   return (
     <>
       <SeoHead
-        title={t.notFound.seoTitle}
-        description={t.notFound.seoDescription}
+        title={isGone ? GONE_TITLE : t.notFound.seoTitle}
+        description={isGone ? GONE_DESCRIPTION : t.notFound.seoDescription}
         // L-1/L-2: canonical is the home page — there is no /404/ page,
         // so a /404/ canonical would point at a URL that itself 404s.
         canonicalPath={`${getLocaleInfo(locale).pathPrefix}/`}
@@ -24,12 +51,12 @@ export function NotFoundPage() {
       />
 
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-        <p className="font-mono text-sm font-semibold text-indigo-600 mb-3">{t.notFound.eyebrow}</p>
+        <p className="font-mono text-sm font-semibold text-indigo-600 mb-3">{isGone ? GONE_EYEBROW : t.notFound.eyebrow}</p>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-          {t.notFound.title}
+          {isGone ? GONE_HEADING : t.notFound.title}
         </h1>
         <p className="mt-3 text-base text-slate-600 max-w-xl leading-relaxed">
-          {t.notFound.description}
+          {isGone ? GONE_DESCRIPTION : t.notFound.description}
         </p>
 
         <div className="mt-8">
