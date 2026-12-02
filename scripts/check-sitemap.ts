@@ -9,8 +9,9 @@
 // caught instead of shipped.
 //
 // Checks:
-//  1. Total URL count == expected (6,001 as of 2026-11-26; computed from
-//     the registry, so it follows new articles / locales automatically).
+//  1. Total URL count == expected (1,700 as of 2026-12-02, after the
+//     blog delete-all; computed from the registry, so it follows new
+//     tools / locales automatically).
 //  2. No duplicate <loc> values.
 //  3. Every <loc> ends with '/' (trailing-slash canonicals).
 //  4. The URL set is exactly the expected set (no missing, no extra).
@@ -20,7 +21,7 @@
 //  6. lastmod == publishedAt / updatedAt for articles; a valid
 //     YYYY-MM-DD build date for tool / category / static pages (M-1,
 //     Report C — they previously carried no lastmod at all).
-//  7. Per-locale counts match (353 per locale, 355 EN).
+//  7. Per-locale counts match (100 per locale).
 // Exit 0 on pass, 1 on any failure (prints every failure, not just the
 // first). Wired as `prebuild` in package.json and in the build chain
 // right after generate-sitemap.ts, so a broken sitemap fails the build.
@@ -54,23 +55,8 @@ import { UR_TOOL_OVERRIDES } from '../src/locales/ur/tools';
 import type { ToolLocaleOverride } from '../src/locales/types';
 import { CATEGORIES } from '../src/registry/categories';
 import { TOOLS_REGISTRY } from '../src/registry/toolsRegistry';
-import { BLOG_ARTICLES } from '../src/registry/blogArticles';
-import { ES_ARTICLE_OVERRIDES } from '../src/locales/es/blog';
-import { DE_ARTICLE_OVERRIDES } from '../src/locales/de/blog';
-import { FR_ARTICLE_OVERRIDES } from '../src/locales/fr/blog';
-import { ID_ARTICLE_OVERRIDES } from '../src/locales/id/blog';
-import { IT_ARTICLE_OVERRIDES } from '../src/locales/it/blog';
-import { PT_ARTICLE_OVERRIDES } from '../src/locales/pt/blog';
-import { RU_ARTICLE_OVERRIDES } from '../src/locales/ru/blog';
-import { JA_ARTICLE_OVERRIDES } from '../src/locales/ja/blog';
-import { KO_ARTICLE_OVERRIDES } from '../src/locales/ko/blog';
-import { ZH_ARTICLE_OVERRIDES } from '../src/locales/zh/blog';
-import { HI_ARTICLE_OVERRIDES } from '../src/locales/hi/blog';
-import { AR_ARTICLE_OVERRIDES } from '../src/locales/ar/blog';
-import { TR_ARTICLE_OVERRIDES } from '../src/locales/tr/blog';
-import { VI_ARTICLE_OVERRIDES } from '../src/locales/vi/blog';
-import { BN_ARTICLE_OVERRIDES } from '../src/locales/bn/blog';
-import { UR_ARTICLE_OVERRIDES } from '../src/locales/ur/blog';
+// Blog removed (delete-all, 2026-12-02): no blog imports — the validator
+// must expect exactly the tool/static/category set the generator emits.
 
 const TOOL_OVERRIDES_BY_LOCALE: Record<string, Record<string, ToolLocaleOverride>> = {
   es: ES_TOOL_OVERRIDES,
@@ -90,25 +76,6 @@ const TOOL_OVERRIDES_BY_LOCALE: Record<string, Record<string, ToolLocaleOverride
   bn: BN_TOOL_OVERRIDES,
   ur: UR_TOOL_OVERRIDES,
 };
-
-const ARTICLE_OVERRIDES_BY_LOCALE = {
-  es: ES_ARTICLE_OVERRIDES,
-  pt: PT_ARTICLE_OVERRIDES,
-  fr: FR_ARTICLE_OVERRIDES,
-  de: DE_ARTICLE_OVERRIDES,
-  it: IT_ARTICLE_OVERRIDES,
-  id: ID_ARTICLE_OVERRIDES,
-  ru: RU_ARTICLE_OVERRIDES,
-  ja: JA_ARTICLE_OVERRIDES,
-  ko: KO_ARTICLE_OVERRIDES,
-  zh: ZH_ARTICLE_OVERRIDES,
-  hi: HI_ARTICLE_OVERRIDES,
-  ar: AR_ARTICLE_OVERRIDES,
-  tr: TR_ARTICLE_OVERRIDES,
-  vi: VI_ARTICLE_OVERRIDES,
-  bn: BN_ARTICLE_OVERRIDES,
-  ur: UR_ARTICLE_OVERRIDES,
-} as const;
 
 interface ExpectedEntry {
   /** hreflang -> href (includes x-default -> EN). */
@@ -174,41 +141,8 @@ function buildExpected(siteOrigin: string): Map<string, ExpectedEntry> {
     }
     addGroup(`/${tool.slug}/`, localized);
   }
-  {
-    const localized: Partial<Record<LocaleCode, string>> = {};
-    for (const locale of SUPPORTED_LOCALES) {
-      if (locale.code === 'en') continue;
-      const p = STATIC_PATHS['/blog/']?.[locale.code];
-      if (p) localized[locale.code] = p;
-    }
-    addGroup('/blog/', localized);
-  }
-  for (const category of CATEGORIES) {
-    const localized: Partial<Record<LocaleCode, string>> = {};
-    for (const locale of SUPPORTED_LOCALES) {
-      if (locale.code === 'en') continue;
-      const slug = CATEGORY_LOCALE_SLUGS[locale.code]?.[category.id];
-      if (slug) {
-        localized[locale.code] = `${locale.pathPrefix}/blog/category/${slug}/`;
-      }
-    }
-    addGroup(`/blog/category/${category.slug}/`, localized);
-  }
-  for (const article of BLOG_ARTICLES) {
-    if (article.status !== 'published') continue;
-    const localized: Partial<Record<LocaleCode, string>> = {};
-    for (const locale of SUPPORTED_LOCALES) {
-      if (locale.code === 'en') continue;
-      const slug = ARTICLE_OVERRIDES_BY_LOCALE[locale.code]?.[article.id]?.slug;
-      if (slug) localized[locale.code] = `${locale.pathPrefix}/blog/${slug}/`;
-    }
-    addGroup(
-      `/blog/${article.en.slug}/`,
-      localized,
-      article.updatedAt ?? article.publishedAt,
-      true
-    );
-  }
+  // Blog removed (delete-all, 2026-12-02): no /blog/ home, category or
+  // article groups — the expected set is exactly the generator's set.
   return expected;
 }
 
