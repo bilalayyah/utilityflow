@@ -135,7 +135,7 @@ export default function SerpSnippetPreviewTool() {
             type="button"
             onClick={() => setDevice('desktop')}
             className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              device === 'desktop' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              device === 'desktop' ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {s.desktopSerp}
@@ -144,7 +144,7 @@ export default function SerpSnippetPreviewTool() {
             type="button"
             onClick={() => setDevice('mobile')}
             className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              device === 'mobile' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              device === 'mobile' ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {s.mobileSerp}

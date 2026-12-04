@@ -9,7 +9,7 @@ import { BATCH_7_IMAGE_FILE_TOOLS } from './batches/batch7ImageFileTools';
 
 /**
  * Central Tool Registry.
- * Combines all 83 local browser tools across 7 batches.
+ * Combines all 87 local browser tools across 7 batches.
  */
 export const TOOLS_REGISTRY: ToolDefinition[] = [
   ...BATCH_1_TEXT_TOOLS,

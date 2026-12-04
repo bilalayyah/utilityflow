@@ -241,7 +241,7 @@ export default function LoanEmiCalculatorTool() {
             {showSchedule && (
               <div className="mt-4 overflow-x-auto max-h-80 overflow-y-auto rounded-xl border border-slate-200">
                 <table className="w-full text-start text-xs sm:text-sm font-mono tabular-nums">
-                  <thead className={`${palette.soft} border-b border-slate-200 font-sans text-slate-600 sticky top-0`}>
+                  <thead className={`${palette.soft} border-b border-slate-200 font-sans text-slate-700 sticky top-0`}>
                     <tr>
                       <th className="py-2.5 px-3 font-semibold">{s.monthHeader}</th>
                       <th className="py-2.5 px-3 font-semibold text-end">{s.paymentHeader}</th>

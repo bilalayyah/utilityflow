@@ -152,7 +152,7 @@ export default function KeywordDensityCheckerTool() {
                 type="button"
                 onClick={() => setNgramSize(n)}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                  ngramSize === n ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                  ngramSize === n ? `${palette.soft} shadow-xs` : 'text-slate-700'
                 }`}
               >
                 {n === 1 ? s.oneWord : n === 2 ? s.twoWord : s.threeWord}

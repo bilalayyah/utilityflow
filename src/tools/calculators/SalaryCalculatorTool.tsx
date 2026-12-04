@@ -191,7 +191,7 @@ export default function SalaryCalculatorTool() {
       {breakdown.rows && (
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full text-start text-sm font-mono tabular-nums">
-            <thead className={`${palette.soft} border-b border-slate-200 font-sans text-xs text-slate-600`}>
+            <thead className={`${palette.soft} border-b border-slate-200 font-sans text-xs text-slate-700`}>
               <tr>
                 <th className="py-3 px-4 font-semibold">{s.payPeriodHeader}</th>
                 <th className="py-3 px-4 font-semibold text-end">{s.grossPayHeader}</th>

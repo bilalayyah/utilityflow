@@ -45,7 +45,7 @@ const missing = enIds.filter((id) => !ES_TOOL_OVERRIDES[id]);
 const extra = esIds.filter((id) => !enIds.includes(id));
 ok(`registry: ${enIds.length} tools`);
 if (missing.length) fail(`missing ES overrides: ${missing.join(', ')}`);
-else ok('all 88 tools have an ES override');
+else ok('all 87 tools have an ES override');
 if (extra.length) fail(`extra ES override keys (no such EN tool): ${extra.join(', ')}`);
 else ok('no extra ES override keys');
 
@@ -112,7 +112,7 @@ for (const tool of TOOLS_REGISTRY) {
   }
   if (problems.length) { fieldBad++; fail(`${tool.id}: ${problems.join('; ')}`); }
 }
-if (!fieldBad) ok(`all 88 tools pass field counts/lengths; total ES FAQs = ${faqTotal} (expect ${enIds.length * 20})`);
+if (!fieldBad) ok(`all 87 tools pass field counts/lengths; total ES FAQs = ${faqTotal} (expect ${enIds.length * 20})`);
 else console.log(`  INFO  total ES FAQs counted: ${faqTotal}`);
 
 /* ---------- 4. Categories ---------- */

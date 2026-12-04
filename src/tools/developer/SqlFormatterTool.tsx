@@ -320,7 +320,7 @@ export default function SqlFormatterTool() {
               type="button"
               onClick={() => setMode('beautify')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                mode === 'beautify' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                mode === 'beautify' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.beautify}
@@ -329,7 +329,7 @@ export default function SqlFormatterTool() {
               type="button"
               onClick={() => setMode('minify')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                mode === 'minify' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                mode === 'minify' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.minify}
@@ -341,7 +341,7 @@ export default function SqlFormatterTool() {
               type="button"
               onClick={() => setKeywordCase('upper')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                keywordCase === 'upper' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                keywordCase === 'upper' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.uppercaseKw}
@@ -350,7 +350,7 @@ export default function SqlFormatterTool() {
               type="button"
               onClick={() => setKeywordCase('lower')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                keywordCase === 'lower' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                keywordCase === 'lower' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.lowercaseKw}

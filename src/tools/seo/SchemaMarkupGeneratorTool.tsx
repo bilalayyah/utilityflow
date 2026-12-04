@@ -214,7 +214,7 @@ export default function SchemaMarkupGeneratorTool() {
             type="button"
             onClick={() => setSchemaType(type)}
             className={`rounded-md px-3 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              schemaType === type ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              schemaType === type ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {type}

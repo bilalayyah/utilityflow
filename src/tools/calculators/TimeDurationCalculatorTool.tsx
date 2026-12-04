@@ -169,7 +169,7 @@ export default function TimeDurationCalculatorTool() {
           type="button"
           onClick={() => setMode('between')}
           className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-            mode === 'between' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+            mode === 'between' ? `${palette.soft} shadow-xs` : 'text-slate-700'
           }`}
         >
           {s.betweenTab}
@@ -178,7 +178,7 @@ export default function TimeDurationCalculatorTool() {
           type="button"
           onClick={() => setMode('sum')}
           className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-            mode === 'sum' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+            mode === 'sum' ? `${palette.soft} shadow-xs` : 'text-slate-700'
           }`}
         >
           {s.sumTab}

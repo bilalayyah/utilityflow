@@ -18,9 +18,11 @@
 //  5. Every URL's hreflang alternates are exactly the expected localized
 //     set + x-default -> EN, and every alternate href is itself a <loc>
 //     in the sitemap (reciprocity).
-//  6. lastmod == publishedAt / updatedAt for articles; a valid
-//     YYYY-MM-DD build date for tool / category / static pages (M-1,
-//     Report C — they previously carried no lastmod at all).
+//  6. No <lastmod> on any URL (M-2, Report D, 2026-12-04): no per-page
+//     content dates exist, so the generator omits lastmod entirely
+//     instead of stamping a fabricated build date. (Articles are gone
+//     since the 2026-12-02 delete-all; the article branch below is
+//     retained only for the validator's shared entry shape.)
 //  7. Per-locale counts match (100 per locale).
 // Exit 0 on pass, 1 on any failure (prints every failure, not just the
 // first). Wired as `prebuild` in package.json and in the build chain
@@ -241,14 +243,11 @@ function main(): void {
         fail(`${e.loc}: unexpected <lastmod> ${e.lastmod} (article without a content date).`);
       }
     } else {
-      // M-1 (Report C): non-article pages carry the build date as
-      // <lastmod>. Validate it as present + a valid YYYY-MM-DD date, NOT
-      // compared to a fixed value — the committed sitemap predates the
-      // current build, so its date legitimately differs from today's.
-      if (!e.lastmod) {
-        fail(`${e.loc}: missing <lastmod> (non-article pages carry the build date).`);
-      } else if (!/^\d{4}-\d{2}-\d{2}$/.test(e.lastmod) || Number.isNaN(Date.parse(e.lastmod))) {
-        fail(`${e.loc}: lastmod ${e.lastmod} is not a valid YYYY-MM-DD date.`);
+      // M-2 (Report D): non-article pages carry NO <lastmod> — there
+      // are no per-page dates, and a build-date stamp would be a
+      // fabricated modification signal. Any <lastmod> here is a bug.
+      if (e.lastmod) {
+        fail(`${e.loc}: unexpected <lastmod> ${e.lastmod} (non-article pages omit lastmod).`);
       }
     }
   }

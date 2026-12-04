@@ -73,7 +73,7 @@ export default function HtmlEntityEncoderTool() {
               type="button"
               onClick={() => setMode('encode')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                mode === 'encode' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                mode === 'encode' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.encodeTab}
@@ -82,7 +82,7 @@ export default function HtmlEntityEncoderTool() {
               type="button"
               onClick={() => setMode('decode')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                mode === 'decode' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                mode === 'decode' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.decodeTab}

@@ -162,7 +162,7 @@ html.dark {
 
 /* --------------------------------------------------------------------------
  * LIGHT-MODE semantic mappings (scoped to html:not(.dark) so dark mode is
- * untouched). The 83 tool components use slate/indigo Tailwind utilities
+ * untouched). The 87 tool components use slate/indigo Tailwind utilities
  * throughout; these overrides re-theme them all to the new palette with
  * ZERO logic changes. Do not add new indigo/violet/slate-900 classes.
  * -------------------------------------------------------------------------- */

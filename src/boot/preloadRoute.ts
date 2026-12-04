@@ -24,6 +24,19 @@
  * src/App.tsx: the 16 pages are statically imported, so the first
  * commit renders the full page. See docs in cls-fix-report.md.
  *
+ * The same "lazy always suspends" rule is why the TOOL chunk is not
+ * preloaded here either: the workbench Suspense fallback still paints
+ * for one frame, but it is harmless now — the fallback reserves the
+ * EXACT settled height (src/config/workbenchFallback.ts, shared with
+ * the prerender), so the swap moves nothing. What IS preloaded here is
+ * the tool's GUIDE DETAIL module (Audit D H-1, 2026-12-04): unlike the
+ * component, the detail is read SYNCHRONOUSLY from the resolved-module
+ * cache (details.ts getCachedToolDetail), so preloading it makes the
+ * first commit render the full guide. Without this, the first commit
+ * rendered empty guide sections and the detail arrived ~500 ms later,
+ * pushing the Related Tools block out of the mobile viewport (CLS
+ * 0.1107 on /merge-pdf/).
+ *
  * The prerendered static HTML stays visible while the gate runs
  * (createRoot has not executed yet). Every await is raced against a
  * 5 s timeout so a slow or hung fetch can never block mount forever;
@@ -31,9 +44,11 @@
  * nothing breaks).
  */
 import { getLocaleFromPath } from '../locales/config';
+import { loadToolDetail } from '../locales/details';
 import { loadLocaleData } from '../locales/loader';
-import { loadLocalizedArticleById } from '../locales/articleLoader';
 import { setActiveLocaleData } from '../locales/store';
+import { getToolByLocalizedSlug } from '../locales/tools';
+import { loadLocalizedArticleById } from '../locales/articleLoader';
 import { getBlogArticleBySlug } from '../registry/blogArticleMeta';
 import { loadBlogArticleById } from '../registry/blogArticleLoader';
 
@@ -47,20 +62,35 @@ const BOOT_TIMEOUT_MS = 5000;
 export async function preloadRouteData(pathname: string): Promise<void> {
   const { locale, restPath } = getLocaleFromPath(pathname);
   const tasks: Array<Promise<unknown>> = [];
+  // Audit D H-1: single-segment paths are tool pages (/merge-pdf/,
+  // /es/contador-de-palabras/). Static pages (/about/, /tools/) and
+  // category pages (/category/.../) have 0 or 2+ segments and never
+  // match; a non-tool slug resolves to undefined and is skipped.
+  const toolSlugMatch = /^\/([^/]+)\/?$/.exec(restPath);
+  const toolSlug = toolSlugMatch?.[1];
   if (locale !== 'en') {
     // Audit #6: the locale chunk no longer carries article bodies, so a
     // non-EN article page also needs its per-article chunk preloaded —
     // sequenced AFTER the locale data loads, because resolving the
     // article slug needs the loaded locale's slim overrides.
+    // Audit D H-1: the tool's guide detail is sequenced the same way —
+    // resolving the localized slug needs the loaded locale data.
     tasks.push(
       loadLocaleData(locale)
         .then(async (data) => {
           setActiveLocaleData(data);
           const articleSlugMatch = /^\/blog\/([^/]+)\/?$/.exec(restPath);
-          if (!articleSlugMatch) return;
-          const article = getBlogArticleBySlug(articleSlugMatch[1], locale, data);
-          if (article) {
-            await loadLocalizedArticleById(locale, article.id).catch(() => undefined);
+          if (articleSlugMatch) {
+            const article = getBlogArticleBySlug(articleSlugMatch[1], locale, data);
+            if (article) {
+              await loadLocalizedArticleById(locale, article.id).catch(() => undefined);
+            }
+          }
+          if (toolSlug) {
+            const tool = getToolByLocalizedSlug(toolSlug, locale, data);
+            if (tool) {
+              await loadToolDetail(locale, tool.id, tool.batch).catch(() => undefined);
+            }
           }
         })
         .catch(() => undefined)
@@ -72,6 +102,12 @@ export async function preloadRouteData(pathname: string): Promise<void> {
       const article = getBlogArticleBySlug(articleSlugMatch[1], locale);
       if (article) {
         tasks.push(loadBlogArticleById(article.id).catch(() => undefined));
+      }
+    }
+    if (toolSlug) {
+      const tool = getToolByLocalizedSlug(toolSlug, 'en');
+      if (tool) {
+        tasks.push(loadToolDetail('en', tool.id, tool.batch).catch(() => undefined));
       }
     }
   }

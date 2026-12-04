@@ -63,7 +63,7 @@ export default function VatTaxCalculatorTool() {
             type="button"
             onClick={() => setMode('add')}
             className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              mode === 'add' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              mode === 'add' ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {s.addTab}
@@ -72,7 +72,7 @@ export default function VatTaxCalculatorTool() {
             type="button"
             onClick={() => setMode('remove')}
             className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              mode === 'remove' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              mode === 'remove' ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {s.removeTab}

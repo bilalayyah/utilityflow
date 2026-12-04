@@ -149,7 +149,7 @@ export default function CalorieCalculatorTool() {
             type="button"
             onClick={() => setUnitSystem('metric')}
             className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              unitSystem === 'metric' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              unitSystem === 'metric' ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {s.metricTab}
@@ -158,7 +158,7 @@ export default function CalorieCalculatorTool() {
             type="button"
             onClick={() => setUnitSystem('imperial')}
             className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              unitSystem === 'imperial' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              unitSystem === 'imperial' ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {s.imperialTab}
@@ -170,7 +170,7 @@ export default function CalorieCalculatorTool() {
             type="button"
             onClick={() => setSex('male')}
             className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              sex === 'male' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              sex === 'male' ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {s.maleTab}
@@ -179,7 +179,7 @@ export default function CalorieCalculatorTool() {
             type="button"
             onClick={() => setSex('female')}
             className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              sex === 'female' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              sex === 'female' ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {s.femaleTab}

@@ -184,11 +184,36 @@ const DETAIL_LOADERS: Record<LocaleCode, Record<DetailKey, DetailLoader>> = {
 
 const moduleCache = new Map<string, Promise<Record<string, ToolDetail>>>();
 
+// Audit D H-1 (2026-12-04): synchronous read cache for detail modules
+// that have ALREADY resolved (populated by loadDetailModule below).
+// The boot gate (src/boot/preloadRoute.ts) awaits the tool's detail
+// module before the first render; ToolPageLayout then reads it
+// synchronously so the first commit renders the FULL guide instead of
+// collapsing it to empty sections and re-adding it ~500 ms later —
+// that collapse + re-add moved the Related Tools block out of the
+// mobile viewport and measured CLS 0.1107 on /merge-pdf/.
+// `undefined` = module not loaded yet (async path still applies);
+// `null` = module loaded and this tool has no detail record.
+const resolvedModules = new Map<string, Record<string, ToolDetail>>();
+
+export function getCachedToolDetail(
+  locale: LocaleCode,
+  toolId: string,
+  batch: number
+): ToolDetail | null | undefined {
+  const record = resolvedModules.get(`${locale}:${detailKeyForTool(toolId, batch)}`);
+  if (!record) return undefined;
+  return record[toolId] ?? null;
+}
+
 function loadDetailModule(locale: LocaleCode, key: DetailKey): Promise<Record<string, ToolDetail>> {
   const cacheKey = `${locale}:${key}`;
   const cached = moduleCache.get(cacheKey);
   if (cached) return cached;
-  const loaded = DETAIL_LOADERS[locale][key]().then((mod) => mod.TOOL_DETAILS);
+  const loaded = DETAIL_LOADERS[locale][key]().then((mod) => {
+    resolvedModules.set(cacheKey, mod.TOOL_DETAILS);
+    return mod.TOOL_DETAILS;
+  });
   moduleCache.set(cacheKey, loaded);
   return loaded;
 }

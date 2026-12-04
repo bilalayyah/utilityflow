@@ -103,7 +103,7 @@ for (const tool of TOOLS_REGISTRY) {
   }
   if (problems.length) { fieldBad++; fail(`${tool.id}: ${problems.join('; ')}`); }
 }
-if (!fieldBad) ok(`all 88 tools pass field counts/lengths; total ZH FAQs = ${faqTotal} (expect ${enIds.length * 20})`);
+if (!fieldBad) ok(`all 87 tools pass field counts/lengths; total ZH FAQs = ${faqTotal} (expect ${enIds.length * 20})`);
 else console.log(`  INFO  total ZH FAQs counted: ${faqTotal}`);
 
 /* ---------- 4. Categories ---------- */

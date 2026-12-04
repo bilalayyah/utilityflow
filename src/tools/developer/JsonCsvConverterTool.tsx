@@ -199,7 +199,7 @@ export default function JsonCsvConverterTool() {
               type="button"
               onClick={() => setDirection('json-to-csv')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                direction === 'json-to-csv' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                direction === 'json-to-csv' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               JSON → CSV
@@ -208,7 +208,7 @@ export default function JsonCsvConverterTool() {
               type="button"
               onClick={() => setDirection('csv-to-json')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                direction === 'csv-to-json' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                direction === 'csv-to-json' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               CSV → JSON

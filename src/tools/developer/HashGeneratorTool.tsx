@@ -116,7 +116,7 @@ export default function HashGeneratorTool() {
               type="button"
               onClick={() => setInputMode('text')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                inputMode === 'text' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                inputMode === 'text' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.textInputTab}
@@ -125,7 +125,7 @@ export default function HashGeneratorTool() {
               type="button"
               onClick={() => setInputMode('file')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                inputMode === 'file' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                inputMode === 'file' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.fileTab}
@@ -137,7 +137,7 @@ export default function HashGeneratorTool() {
               type="button"
               onClick={() => setEncoding('hex')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                encoding === 'hex' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                encoding === 'hex' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               Hex
@@ -146,7 +146,7 @@ export default function HashGeneratorTool() {
               type="button"
               onClick={() => setEncoding('base64')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                encoding === 'base64' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                encoding === 'base64' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               Base64

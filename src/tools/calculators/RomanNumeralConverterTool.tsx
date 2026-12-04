@@ -413,7 +413,7 @@ export default function RomanNumeralConverterTool() {
             type="button"
             onClick={() => setMode(m.id)}
             className={`rounded-md px-3 py-1.5 text-xs sm:text-sm font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E8A66] ${
-              mode === m.id ? `${palette.soft} shadow-xs` : 'text-slate-600 hover:text-slate-900'
+              mode === m.id ? `${palette.soft} shadow-xs` : 'text-slate-700 hover:text-slate-900'
             }`}
           >
             {m.label}

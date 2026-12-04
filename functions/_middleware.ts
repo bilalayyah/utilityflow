@@ -84,7 +84,7 @@ function redirectTo(url: URL, pathname: string): Response {
 // survives rebuilds. Matching is attribute-order agnostic.
 const NOT_FOUND_TITLE = 'Page Not Found (404) | UtilityFlow';
 const NOT_FOUND_DESCRIPTION =
-  "The page you're looking for doesn't exist or was moved. Browse all 83 free UtilityFlow tools instead.";
+  "The page you're looking for doesn't exist or was moved. Browse all 87 free UtilityFlow tools instead.";
 
 function rewrite404Head(html: string): string {
   const headMatch = html.match(/<head[^>]*>([\s\S]*?)<\/head>/i);

@@ -1,0 +1,14 @@
+# UtilityFlow
+
+> UtilityFlow is a free collection of 87 browser-based utility tools for text analysis, developer formatting, calculators, PDFs, SEO checks, and image workflows. Every tool runs locally in the browser: no sign-up, no uploads, no installation.
+
+- [UtilityFlow](https://utilityflow.online/): free online tools that run in your browser
+- [All tools](https://utilityflow.online/tools/): the full directory of 87 tools across 7 categories (Text & Writing, Developer, Calculators, Social Media, PDFs, SEO, Image & File)
+- [About](https://utilityflow.online/about/): about the project
+- [Contact](https://utilityflow.online/contact/): contact the maker
+
+## Notes
+
+- Tools are available in 17 languages.
+- All tools are free to use without accounts or subscriptions.
+- PDF tools (merge, split, rotate, watermark, extract text, convert to images) run 100% client-side via pdf-lib and pdf.js.
