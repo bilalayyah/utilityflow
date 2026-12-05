@@ -30,9 +30,16 @@ export function ToolCard({ tool }: ToolCardProps) {
             className="w-6 h-6"
           />
         </div>
-        <h3 className="mt-4 text-lg font-bold text-[#1D1D1F] dark:text-[#F1F5F9]">
+        {/* L-4 (remaining issues, 2026-12-05): the tool name in a directory
+            card is a link label, not a document heading — a grid of 87
+            cards must not contribute 87 <h3>s. Rendered as <p> with the
+            identical visual classes, so the look is unchanged and the
+            homepage heading outline keeps only real section headings
+            (Why / How / FAQ) plus the section <h2>s. Mirrors the static
+            prerender (scripts/prerender-body.ts toolCard). */}
+        <p className="mt-4 text-lg font-bold text-[#1D1D1F] dark:text-[#F1F5F9]">
           {localized.name}
-        </h3>
+        </p>
         <p className="mt-1 text-sm leading-relaxed text-[#6E6E73] line-clamp-2 dark:text-[#CBD5E1]">
           {localized.shortDescription}
         </p>
