@@ -48,17 +48,23 @@
       content="Free, fast, privacy-first online utility tools for text analysis, developer formatting, calculators, PDFs, SEO checks, and image workflows."
     />
     <meta name="twitter:image" content="https://utilityflow.online/og-image.jpg" />
-    <!-- Self-hosted fonts (2026-11-25): Inter / JetBrains Mono / Great Vibes
-         now come from /fonts/ (see @font-face in src/index.css). The Inter
-         woff2 is preloaded so it arrives before first paint — no font-swap
-         reflow on the hero. -->
+    <!-- Self-hosted fonts (2026-11-25, extended 2026-12-05): Inter /
+         JetBrains Mono / Great Vibes + the Noto script fonts and Inter
+         cyrillic / vietnamese subsets now come from /fonts/ (see @font-face
+         in src/index.css). The Inter + JetBrains Mono woff2 files are
+         preloaded so they arrive before first paint — no font-swap reflow
+         on the hero or the tool results. The per-locale Noto / Inter-subset
+         preloads are emitted by scripts/prerender-meta.ts (only the active
+         locale's file). No Google Fonts dependency remains. -->
     <!-- L-8 (Report C): the Google Fonts Noto stylesheet (hi/ar/bn/ur) is
          NO LONGER in this shell — it fired on every page including EN,
-         which never needs it. It is now injected on demand by
-         LocaleContext when the active locale needs a Noto script font
-         (preconnects included). The M-7 loader script went with it; its
-         CSP sha256 hash in public/_headers is now unused (harmless). -->
+         which never needs it. It was injected on demand by LocaleContext
+         until 2026-12-05, when the Noto fonts were self-hosted and the
+         injection was removed; the Google Fonts CSP entries in
+         public/_headers went with it. The M-7 loader script went with it;
+         its CSP sha256 hash in public/_headers is now unused (harmless). -->
     <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Google Analytics 4 (Audit Fix #6) — Measurement ID G-EEF32XG70M.
          H-3: gtag.js itself is deferred (loaded from main.tsx after first
          paint via requestIdleCallback); only this inline config stub stays
@@ -77,12 +83,12 @@
       } catch (e) {}
       gtag('config', 'G-EEF32XG70M');
     </script>
-    <!-- Google AdSense (second account, 2026-11-29) — Publisher ID ca-pub-8467221788457598.
+    <!-- Google AdSense (third account, 2026-12-05) — Publisher ID ca-pub-7342625654735559.
          Site-verification + ad-serving script (async, all pages — this shell is
          the template for every prerendered page). The CSP in public/_headers
          allows pagead2.googlesyndication.com (script-src) plus the ad hosts
          (frame/img/connect); without those entries this script is blocked. -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8467221788457598" crossorigin="anonymous"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7342625654735559" crossorigin="anonymous"></script>
   </head>
   <body>
     <div id="root"></div>

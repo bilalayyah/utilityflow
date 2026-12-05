@@ -277,7 +277,7 @@ export function ToolPageLayout({ tool, children }: ToolPageLayoutProps) {
                   {fullTool.howItWorks.map((paragraph) => (
                     <p
                       key={paragraph.slice(0, 48)}
-                      className="text-sm leading-relaxed text-slate-600"
+                      className="text-sm leading-relaxed text-slate-600 break-words"
                       dangerouslySetInnerHTML={{ __html: linkifyGuideText(paragraph) }}
                     />
                   ))}

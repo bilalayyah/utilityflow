@@ -72,7 +72,7 @@ export function FAQAccordion({ items, defaultOpenIndex = 0, renderAnswer }: FAQA
                 id={panelId}
                 role="region"
                 aria-labelledby={triggerId}
-                className="pb-5 pe-8 text-sm sm:text-base leading-relaxed text-[#6E6E73] dark:text-[#CBD5E1]"
+                className="pb-5 pe-8 text-sm sm:text-base leading-relaxed break-words text-[#6E6E73] dark:text-[#CBD5E1]"
               >
                 {renderAnswer ? renderAnswer(item.answer) : item.answer}
               </div>

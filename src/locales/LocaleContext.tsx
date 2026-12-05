@@ -25,14 +25,6 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-/** Locales whose script needs a Google Fonts Noto family (L-8, Report C):
- * hi (Devanagari), ar (Arabic), bn (Bengali), ur (Nastaliq Urdu). */
-const NOTO_SCRIPT_LOCALES: ReadonlySet<LocaleCode> = new Set(['hi', 'ar', 'bn', 'ur']);
-
-/** Noto stylesheet (same families/weights as the old index.html link). */
-const NOTO_FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap';
-
 function readStoredLocale(): LocaleCode | null {
   try {
     const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
@@ -127,31 +119,12 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.dir = getLocaleInfo(locale).dir;
   }, [locale]);
 
-  // L-8 (Report C): Noto script fonts load on demand only. The Google
-  // Fonts Noto stylesheet used to ship in index.html on every page
-  // (including EN, which never needs it). It is now injected — with its
-  // preconnects — only when the active locale needs a Noto script font,
-  // on direct visits and on client-side language switches alike. Once
-  // loaded, the link stays (the font is cached; removing it on
-  // switch-away would only force a re-fetch).
-  useEffect(() => {
-    if (!NOTO_SCRIPT_LOCALES.has(locale)) return;
-    if (document.getElementById('utilityflow-noto-fonts')) return;
-    const preconnect = document.createElement('link');
-    preconnect.rel = 'preconnect';
-    preconnect.href = 'https://fonts.googleapis.com';
-    document.head.appendChild(preconnect);
-    const preconnectStatic = document.createElement('link');
-    preconnectStatic.rel = 'preconnect';
-    preconnectStatic.href = 'https://fonts.gstatic.com';
-    preconnectStatic.crossOrigin = 'anonymous';
-    document.head.appendChild(preconnectStatic);
-    const link = document.createElement('link');
-    link.id = 'utilityflow-noto-fonts';
-    link.rel = 'stylesheet';
-    link.href = NOTO_FONTS_HREF;
-    document.head.appendChild(link);
-  }, [locale]);
+  // All-locales font-swap fix (2026-12-05): the Noto script fonts used to
+  // be injected here from Google Fonts after mount (L-8) — that late load
+  // was the ~0.5–1 s font swap on hi/ar/bn/ur pages. The fonts are now
+  // self-hosted in public/fonts/ and preloaded per locale by
+  // scripts/prerender-meta.ts, so no runtime injection is needed (keeping
+  // it would double-load). Nothing here loads fonts anymore.
 
   // No translated strings are available yet while loading: render a minimal
   // plain-English fallback instead of children.

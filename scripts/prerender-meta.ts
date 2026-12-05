@@ -602,7 +602,12 @@ const SEO_TAG_PATTERNS: RegExp[] = [
   /<script[^>]*data-seo-jsonld[^>]*>[\s\S]*?<\/script>/g,
 ];
 
-function prerenderHead(shell: string, seo: SeoHeadProps, preloadFiles: string[] = []): string {
+function prerenderHead(
+  shell: string,
+  seo: SeoHeadProps,
+  preloadFiles: string[] = [],
+  fontPreloadFiles: string[] = [],
+): string {
   const headMatch = shell.match(/<head>([\s\S]*?)<\/head>/);
   if (!headMatch) throw new Error('Shell has no <head> block');
   let head = headMatch[1];
@@ -628,7 +633,67 @@ function prerenderHead(shell: string, seo: SeoHeadProps, preloadFiles: string[] 
         .map((file) => `    <link rel="modulepreload" href="/${escapeAttr(file)}" />`)
         .join('\n');
   }
+  // All-locales font-swap fix (2026-12-05): preload ONLY the active
+  // locale's script font (same end-of-<head> position as the module
+  // preloads — the preload scanner still finds it before first paint).
+  // Every locale already preloads Inter + JetBrains Mono from index.html;
+  // these are the extra per-locale files (Noto script fonts, Inter
+  // cyrillic/vietnamese subsets). CJK (ja/ko/zh) and latin-ext (tr) are
+  // deliberately NOT preloaded — see fontPreloadFor below.
+  if (fontPreloadFiles.length > 0) {
+    head +=
+      '\n' +
+      fontPreloadFiles
+        .map(
+          (file) =>
+            `    <link rel="preload" href="/${escapeAttr(file)}" as="font" type="font/woff2" crossorigin />`,
+        )
+        .join('\n');
+  }
   return shell.replace(/<head>[\s\S]*?<\/head>/, () => `<head>${head}\n  </head>`);
+}
+
+// ---------------------------------------------------------------------------
+// All-locales font-swap fix (2026-12-05) — per-locale font preload.
+//
+// Maps a locale to the self-hosted font file(s) its script needs, so the
+// file arrives before first paint instead of swapping in ~0.5–1 s later.
+// Only the active locale's file is preloaded — preloading everything
+// globally would add ~700 KiB to every first paint. Files live in
+// public/fonts/ (see @font-face in src/index.css); paths here are
+// relative to dist/ (the preload href gets a leading slash).
+//   hi → Noto Sans Devanagari (devanagari subset, 117.4 KiB)
+//   ar → Noto Sans Arabic (arabic subset, 162.3 KiB)
+//   bn → Noto Sans Bengali (bengali subset, 105.4 KiB)
+//   ur → Noto Nastaliq Urdu (arabic subset, 233.6 KiB; the ur font-stack
+//        override in src/index.css puts Nastaliq before Noto Sans Arabic,
+//        so the preloaded file is the one that actually renders)
+//   ru → Inter cyrillic + cyrillic-ext (Fontsource variable, ~44 KiB)
+//   vi → Inter vietnamese (Fontsource variable, 10.3 KiB)
+//   all others → nothing extra (Inter + JetBrains Mono from index.html)
+// Deliberate skips: tr (latin-ext, 130.6 KiB for 3 letters ğ/ş/İ) and
+// ja/ko/zh (CJK, ~13 MB in ~350 subset files; system CJK fonts render
+// from first paint with zero swap). Great Vibes is not preloaded either
+// (2 footer words only).
+// ---------------------------------------------------------------------------
+
+function fontPreloadFor(locale: LocaleCode): string[] {
+  switch (locale) {
+    case 'hi':
+      return ['fonts/noto-sans-devanagari.woff2'];
+    case 'ar':
+      return ['fonts/noto-sans-arabic.woff2'];
+    case 'bn':
+      return ['fonts/noto-sans-bengali.woff2'];
+    case 'ur':
+      return ['fonts/noto-nastaliq-urdu.woff2'];
+    case 'ru':
+      return ['fonts/inter-cyrillic.woff2', 'fonts/inter-cyrillic-ext.woff2'];
+    case 'vi':
+      return ['fonts/inter-vietnamese.woff2'];
+    default:
+      return [];
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -915,7 +980,10 @@ async function prerender(): Promise<void> {
   let written = 0;
   let bodyBytes = 0;
   for (const page of pages) {
-    const html = injectStaticBody(prerenderHead(shell, page.props, page.preloadFiles), page.body);
+    const html = injectStaticBody(
+      prerenderHead(shell, page.props, page.preloadFiles, fontPreloadFor(page.locale)),
+      page.body,
+    );
     bodyBytes += page.body.length;
     const localeInfo = getLocaleInfo(page.locale);
     const withLang = html.replace(
