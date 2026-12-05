@@ -2,7 +2,7 @@
 //
 // Map of page key -> /og/<slug>.jpg. Empty for now: every page uses the
 // default /og-image.jpg (the same behaviour SeoHead has today).
-// Fix #16 populates this with all 86 tools + 7 categories and wires
+// Fix #16 populates this with all 87 tools + 7 categories and wires
 // the `ogImage` prop through SeoHead; scripts/prerender-meta.ts already
 // reads this module, so the prerendered heads pick the images up
 // automatically once the map is filled.
@@ -16,7 +16,7 @@ export const DEFAULT_OG_IMAGE = `${SITE_CONFIG.defaultOrigin}/og-image.jpg`;
 // site-relative paths; getOgImageForPage() returns an ABSOLUTE URL because
 // og:image / twitter:image must be absolute.
 const OG_IMAGE_MAP: Record<string, string> = {
-  // All 86 tools (per-tool OG cards: scripts/generate-og-images.py)
+  // All 87 tools (per-tool OG cards: scripts/generate-og-images.py)
   'tool:add-pdf-page-numbers': '/og/add-pdf-page-numbers.jpg',
   'tool:age-calculator': '/og/age-calculator.jpg',
   'tool:alphabets-to-word-generator': '/og/alphabets-to-word-generator.jpg',
@@ -148,14 +148,4 @@ export function getOgImageForPage(
   }
   const path = OG_IMAGE_MAP[key];
   return path ? `${SITE_CONFIG.defaultOrigin}${path}` : DEFAULT_OG_IMAGE;
-}
-
-// Per-article OG images (article-images batch): one branded card per
-// published (article, locale) pair, generated with Pillow — see
-// scripts/generate-blog-images.py. URL by convention (no registry field);
-// the image file is public/blog-images/<id>-<lang>.png (1200x630).
-// Callers pass this only when the article IS published in that locale;
-// not-yet-translated articles keep DEFAULT_OG_IMAGE (SeoHead's default).
-export function getBlogImageUrl(articleId: string, locale: string): string {
-  return `${SITE_CONFIG.defaultOrigin}/blog-images/${articleId}-${locale}.png`;
 }

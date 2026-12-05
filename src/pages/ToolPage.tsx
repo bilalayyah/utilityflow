@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { ToolPageLayout } from '../components/tool/ToolPageLayout';
 import { pastelForKey } from '../components/tool/pastel';
+import { workbenchFallbackMinH } from '../config/workbenchFallback';
 import { useLocale } from '../locales/LocaleContext';
 import { toolHref } from '../locales/config';
 import { formatString } from '../locales/ui';
@@ -28,25 +29,20 @@ export function ToolPage() {
   const ToolComponent = localized.component;
   const palette = pastelForKey(localized.id);
 
-  // CLS (2026-11-24, measured): the Suspense fallback reserves workbench
-  // space while the lazy tool chunk loads. The old single reserve
-  // (min-h 680px mobile / 480px desktop, rendered 808px / 624px with
-  // p-12 + section padding) overshoots compact workbenches by 300–580px,
-  // so when the real tool painted, everything below it jumped up —
-  // measured CLS 0.28 on /merge-pdf/ desktop. Heights below are the
-  // MEASURED settled workbench-section heights (Playwright, live site):
-  // merge-pdf 198px both widths; bmi-calculator 534px mobile / 332px
-  // desktop. min-h = section height − 96 (p-12) − section padding
-  // (32 mobile / 48 desktop). Tools not listed keep the previous
-  // default: tall text tools measure close to it (word-counter 964px
-  // mobile / 676px desktop), and their related section sits below the
-  // fold through the transition either way.
-  const WORKBENCH_FALLBACK_MIN_H: Record<string, string> = {
-    'merge-pdf': 'min-h-[70px] lg:min-h-[54px]',
-    'bmi-calculator': 'min-h-[406px] lg:min-h-[188px]',
-  };
-  const fallbackMinH =
-    WORKBENCH_FALLBACK_MIN_H[localized.id] ?? 'min-h-[680px] lg:min-h-[480px]';
+  // CLS (2026-11-24, re-measured 2026-12-04 for Audit D H-1): the Suspense
+  // fallback reserves workbench space while the lazy tool chunk loads.
+  // The reserve lives in src/config/workbenchFallback.ts (SHARED with the
+  // prerender replica in scripts/prerender-body.ts — the two must agree
+  // or hydration itself jumps). Values are MEASURED settled section
+  // heights converted with border-box arithmetic (min-h = section height
+  // − section padding: 32 mobile / 48 desktop; the fallback div's p-12
+  // is INSIDE min-height under Tailwind's border-box preflight). The
+  // Nov 24 values assumed content-box and undershot: merge-pdf rendered
+  // a 152px fallback section against a 198px tool (+46px), and the
+  // prerender hardcoded 480px (512px section) — a 360px hydration jump.
+  // With the corrected reserves the prerender, first commit, and settled
+  // tool all paint the section at the same height (198px for merge-pdf).
+  const fallbackMinH = workbenchFallbackMinH(localized.id);
 
   return (
     <ToolPageLayout tool={localized}>

@@ -260,7 +260,7 @@ export default function JsFormatterTool() {
               type="button"
               onClick={() => setMode('minify')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                mode === 'minify' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                mode === 'minify' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.minifyTab}
@@ -269,7 +269,7 @@ export default function JsFormatterTool() {
               type="button"
               onClick={() => setMode('beautify')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                mode === 'beautify' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                mode === 'beautify' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.beautifyTab}

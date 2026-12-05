@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { buildCanonicalUrl } from '../../config/site';
 import { getOgImageForPage } from '../../config/ogImages';
-import { loadToolDetail } from '../../locales/details';
+import { getCachedToolDetail, loadToolDetail } from '../../locales/details';
 import { useLocale } from '../../locales/LocaleContext';
 import { categoryHref, localizeStaticPath, toolHref } from '../../locales/config';
 import { getToolAlternatePaths, toHreflangEntries } from '../../locales/routes';
@@ -46,9 +46,42 @@ export function ToolPageLayout({ tool, children }: ToolPageLayoutProps) {
   // record only. While detail loads, the guide sections stay hidden via
   // their existing `length > 0` guards (no layout shift: they sit below
   // the fold). A failed load just hides the guide — never an error state.
-  const [detail, setDetail] = useState<ToolDetail | null>(null);
+  //
+  // Audit D H-1 (2026-12-04): the "below the fold" claim above is FALSE
+  // on short-workbench tools (all 10 PDF tools): the guide grid top sits
+  // inside the mobile viewport, so the empty-guide first commit followed
+  // by the detail arriving ~500 ms later pushed the Related Tools block
+  // out of view and measured CLS 0.1107 on /merge-pdf/. The boot gate
+  // (src/boot/preloadRoute.ts) therefore preloads this page's detail
+  // module before the first render, and the state below is INITIALIZED
+  // from that synchronously-read cache — the first commit renders the
+  // full guide. The effect stays as the fallback path (client-side
+  // navigation, gate timeout, cache miss): it resolves from the same
+  // module cache and sets the identical value.
+  const [detail, setDetail] = useState<ToolDetail | null>(
+    () => getCachedToolDetail(locale, tool.id, tool.batch) ?? null
+  );
   useEffect(() => {
     let cancelled = false;
+    // Audit D H-1: NEVER reset to null when this tool's detail is
+    // already in the sync cache (boot-gate preload on first mount, or
+    // a previously visited tool on navigation). The old code called
+    // setDetail(null) unconditionally here, which flashed the full
+    // guide away and back on every mount — the empty-guide commit
+    // moved Related Tools into the mobile viewport and the reload
+    // pushed it back out (2 x 0.1107 CLS on /merge-pdf/, measured
+    // locally; the flash painted only when the async reload did not
+    // resolve before the next paint, which is why it was flaky).
+    // setDetail with the identical cached reference bails out of a
+    // re-render, so the mount path below is a no-op when the
+    // initializer already holds this tool's detail.
+    const cached = getCachedToolDetail(locale, tool.id, tool.batch);
+    if (cached !== undefined) {
+      setDetail(cached);
+      return () => {
+        cancelled = true;
+      };
+    }
     setDetail(null);
     loadToolDetail(locale, tool.id, tool.batch)
       .then((loaded) => {

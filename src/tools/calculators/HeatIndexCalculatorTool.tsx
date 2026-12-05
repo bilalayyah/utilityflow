@@ -288,7 +288,7 @@ export default function HeatIndexCalculatorTool() {
           onClick={() => switchUnit('F')}
           aria-pressed={unit === 'F'}
           className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-            unit === 'F' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+            unit === 'F' ? `${palette.soft} shadow-xs` : 'text-slate-700'
           }`}
         >
           {s.unitFahrenheit}
@@ -298,7 +298,7 @@ export default function HeatIndexCalculatorTool() {
           onClick={() => switchUnit('C')}
           aria-pressed={unit === 'C'}
           className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-            unit === 'C' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+            unit === 'C' ? `${palette.soft} shadow-xs` : 'text-slate-700'
           }`}
         >
           {s.unitCelsius}

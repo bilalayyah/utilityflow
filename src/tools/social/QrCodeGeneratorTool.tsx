@@ -183,7 +183,7 @@ export default function QrCodeGeneratorTool() {
             type="button"
             onClick={() => setPayloadType(id)}
             className={`rounded-md px-3 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              payloadType === id ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              payloadType === id ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {label}

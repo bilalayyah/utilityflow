@@ -37,10 +37,6 @@ interface SitemapAlternate {
 
 interface SitemapEntry {
   loc: string;
-  /** Build date (M-1, Report C) — pages have no per-page content date
-   * in the data, so the sitemap carries the date the page was
-   * (re)generated. */
-  lastmod?: string;
   changefreq: string;
   priority: string;
   alternates: SitemapAlternate[];
@@ -88,12 +84,16 @@ function generateSitemap(): void {
   }
   const siteOrigin = envOrigin || SITE_CONFIG.defaultOrigin;
 
-  // M-1 (Master Audit Report C): pages (home, tools, hubs, categories,
-  // static) previously carried no <lastmod> at all (1,768 URLs). They
-  // have no per-page content date in the data, so they are stamped with
-  // the build date — the date this sitemap (and the prerendered page)
-  // was generated.
-  const buildDate = new Date().toISOString().slice(0, 10);
+  // M-2 (Master Audit Report D, 2026-12-04): <lastmod> is intentionally
+  // OMITTED from every URL. The previous build stamped all 1,700 URLs
+  // with the build date (2026-12-02), which is not a per-page
+  // modification date — it taught crawlers to ignore the signal (the
+  // site's own deleted blog articles documented exactly this failure
+  // mode). No per-page content date exists in the data (the only date
+  // is the generic "Last updated: November 2026" UI string, month
+  // granularity, identical for all pages), so emitting any date would
+  // be fabrication. If real per-page dates are ever recorded, add them
+  // here per entry — until then, no <lastmod> at all.
 
   const entries: SitemapEntry[] = [];
 
@@ -101,15 +101,13 @@ function generateSitemap(): void {
    * Push the EN entry and one twin per translated locale, each carrying
    * hreflang alternates for every locale (en + translated + x-default).
    * localizedPaths maps locale code -> localized path (EN path is the key).
-   * lastmod is the build date (M-1, Report C) — pages have no per-page
-   * content date in the data.
+   * No <lastmod> is emitted (M-2, Report D): no per-page dates exist.
    */
   const addMultilingual = (
     enPath: string,
     localizedPaths: Partial<Record<LocaleCode, string>>,
     changefreq: string,
-    priority: string,
-    lastmod?: string
+    priority: string
   ) => {
     const urls: Partial<Record<LocaleCode, string>> = { en: enPath, ...localizedPaths };
     const alternates: SitemapAlternate[] = [];
@@ -129,7 +127,6 @@ function generateSitemap(): void {
       if (!path) continue;
       entries.push({
         loc: buildCanonicalUrl(path, siteOrigin),
-        ...(lastmod ? { lastmod } : {}),
         changefreq,
         priority,
         alternates,
@@ -144,7 +141,7 @@ function generateSitemap(): void {
       const p = STATIC_PATHS[route.path]?.[locale.code];
       if (p) localized[locale.code] = p;
     }
-    addMultilingual(route.path, localized, route.changefreq, route.priority, buildDate);
+    addMultilingual(route.path, localized, route.changefreq, route.priority);
   }
 
   for (const category of CATEGORIES) {
@@ -157,7 +154,7 @@ function generateSitemap(): void {
           `${locale.pathPrefix}/${CATEGORY_PATH_SEGMENT[locale.code]}/${slug}/`;
       }
     }
-    addMultilingual(`/category/${category.slug}/`, localized, 'weekly', '0.8', buildDate);
+    addMultilingual(`/category/${category.slug}/`, localized, 'weekly', '0.8');
   }
 
   for (const tool of TOOLS_REGISTRY) {
@@ -167,7 +164,7 @@ function generateSitemap(): void {
       const slug = TOOL_OVERRIDES_BY_LOCALE[locale.code]?.[tool.id]?.slug;
       if (slug) localized[locale.code] = `${locale.pathPrefix}/${slug}/`;
     }
-    addMultilingual(`/${tool.slug}/`, localized, 'weekly', '0.8', buildDate);
+    addMultilingual(`/${tool.slug}/`, localized, 'weekly', '0.8');
   }
 
   // Build-time completeness assertions: a silently incomplete sitemap
@@ -242,7 +239,7 @@ function generateSitemap(): void {
               `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${escapeXml(alt.href)}" />`
           )
           .join('\n') +
-        (entry.lastmod ? `\n    <lastmod>${entry.lastmod}</lastmod>\n` : '\n') +
+        '\n' +
         `    <changefreq>${entry.changefreq}</changefreq>\n` +
         `    <priority>${entry.priority}</priority>\n` +
         `  </url>`

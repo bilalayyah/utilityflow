@@ -189,7 +189,7 @@ export default function SplitPdfTool() {
                 type="button"
                 onClick={() => setMode(id)}
                 className={`rounded-md px-3 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                  mode === id ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                  mode === id ? `${palette.soft} shadow-xs` : 'text-slate-700'
                 }`}
               >
                 {label}

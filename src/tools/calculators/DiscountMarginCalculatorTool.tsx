@@ -84,7 +84,7 @@ export default function DiscountMarginCalculatorTool() {
           type="button"
           onClick={() => setMode('discount')}
           className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-            mode === 'discount' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+            mode === 'discount' ? `${palette.soft} shadow-xs` : 'text-slate-700'
           }`}
         >
           {s.discountTab}
@@ -93,7 +93,7 @@ export default function DiscountMarginCalculatorTool() {
           type="button"
           onClick={() => setMode('margin')}
           className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-            mode === 'margin' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+            mode === 'margin' ? `${palette.soft} shadow-xs` : 'text-slate-700'
           }`}
         >
           {s.marginTab}

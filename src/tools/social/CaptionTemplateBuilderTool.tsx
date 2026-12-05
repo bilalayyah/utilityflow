@@ -198,7 +198,7 @@ export default function CaptionTemplateBuilderTool() {
             type="button"
             onClick={() => setFrameworkId(fw.id)}
             className={`rounded-md px-3 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-              frameworkId === fw.id ? `${palette.soft} shadow-xs` : 'text-slate-600'
+              frameworkId === fw.id ? `${palette.soft} shadow-xs` : 'text-slate-700'
             }`}
           >
             {s.frameworkNames[fw.id]}

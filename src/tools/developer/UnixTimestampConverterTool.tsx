@@ -203,7 +203,7 @@ export default function UnixTimestampConverterTool() {
                 type="button"
                 onClick={() => setUnit(u)}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium capitalize cursor-pointer ${
-                  unit === u ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                  unit === u ? `${palette.soft} shadow-xs` : 'text-slate-700'
                 }`}
               >
                 {unitLabels[u]}

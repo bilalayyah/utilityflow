@@ -86,7 +86,7 @@ export default function UrlEncoderDecoderTool() {
               type="button"
               onClick={() => setMode('encode')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                mode === 'encode' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                mode === 'encode' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.encode}
@@ -95,7 +95,7 @@ export default function UrlEncoderDecoderTool() {
               type="button"
               onClick={() => setMode('decode')}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-                mode === 'decode' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                mode === 'decode' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.decode}
@@ -107,7 +107,7 @@ export default function UrlEncoderDecoderTool() {
               type="button"
               onClick={() => setScope('component')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                scope === 'component' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                scope === 'component' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               encodeURIComponent
@@ -116,7 +116,7 @@ export default function UrlEncoderDecoderTool() {
               type="button"
               onClick={() => setScope('full-uri')}
               className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                scope === 'full-uri' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                scope === 'full-uri' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.encodeUriPreserve}

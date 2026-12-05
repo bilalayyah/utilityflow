@@ -316,7 +316,7 @@ export default function QrCodeScannerTool() {
           type="button"
           onClick={() => setMode('scan')}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer ${
-            mode === 'scan' ? `${palette.soft} shadow-sm` : 'text-slate-600 hover:text-slate-900'
+            mode === 'scan' ? `${palette.soft} shadow-sm` : 'text-slate-700 hover:text-slate-900'
           }`}
         >
           <ScanLine className="w-4 h-4" />
@@ -329,7 +329,7 @@ export default function QrCodeScannerTool() {
             setMode('vcard');
           }}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer ${
-            mode === 'vcard' ? `${palette.soft} shadow-sm` : 'text-slate-600 hover:text-slate-900'
+            mode === 'vcard' ? `${palette.soft} shadow-sm` : 'text-slate-700 hover:text-slate-900'
           }`}
         >
           <QrCode className="w-4 h-4" />

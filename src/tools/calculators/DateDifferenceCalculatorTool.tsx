@@ -211,7 +211,7 @@ export default function DateDifferenceCalculatorTool() {
           type="button"
           onClick={() => setMode('difference')}
           className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-            mode === 'difference' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+            mode === 'difference' ? `${palette.soft} shadow-xs` : 'text-slate-700'
           }`}
         >
           {s.differenceTab}
@@ -220,7 +220,7 @@ export default function DateDifferenceCalculatorTool() {
           type="button"
           onClick={() => setMode('add-subtract')}
           className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-            mode === 'add-subtract' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+            mode === 'add-subtract' ? `${palette.soft} shadow-xs` : 'text-slate-700'
           }`}
         >
           {s.addSubtractTab}

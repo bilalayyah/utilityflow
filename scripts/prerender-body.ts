@@ -30,6 +30,7 @@
 // - When a React page's content changes, update the matching builder here.
 
 import { SITE_CONFIG, buildCanonicalUrl } from '../src/config/site';
+import { workbenchFallbackMinH } from '../src/config/workbenchFallback';
 import {
   categoryHref,
   localeTag,
@@ -140,7 +141,7 @@ function openMain(): string {
 }
 
 // ---------------------------------------------------------------------------
-// Tool pages — 88 tools x 11 locales (mirrors ToolPageLayout.tsx).
+// Tool pages — 87 tools x 17 locales (mirrors ToolPageLayout.tsx).
 // `tool` must already be localized for `locale`.
 // ---------------------------------------------------------------------------
 
@@ -201,9 +202,16 @@ export function renderToolBody(
 
   // Workspace slot: same "loading workspace" text the Suspense fallback
   // shows, in a min-height box so the pre/post-mount paint does not jump.
+  // Audit D H-1 (2026-12-04): the reserve MUST be the shared per-tool
+  // value from src/config/workbenchFallback.ts — the old hardcoded
+  // min-h-[480px] (512px section) disagreed with the client fallback
+  // (152px section under the old content-box arithmetic) by 360px, so
+  // hydration itself jumped the guide into the viewport and set up the
+  // 0.124 CLS on short-workbench tools. Same classes, same value, same
+  // height as the client fallback and the settled tool.
   parts.push(
-    `<section aria-label="${escapeAttr(tool.name)} workspace" class="rounded-2xl bg-white p-4 sm:p-6 shadow-sm">` +
-      `<div class="p-12 text-center text-sm text-slate-500 min-h-[480px] flex items-center justify-center">` +
+    `<section aria-label="${escapeAttr(tool.name)} workspace" class="rounded-2xl bg-white border border-[#E5E5EA] p-4 sm:p-6 shadow-sm">` +
+      `<div class="p-12 text-center text-sm text-slate-500 ${workbenchFallbackMinH(tool.id)} flex items-center justify-center">` +
       `${escapeText(formatString(t.toolPage.loadingWorkspace, { name: tool.name }))}` +
       `</div></section>`
   );

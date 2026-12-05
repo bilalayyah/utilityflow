@@ -144,7 +144,7 @@ export default function CanonicalHreflangGeneratorTool() {
           type="button"
           onClick={() => setMode('hreflang')}
           className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-            mode === 'hreflang' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+            mode === 'hreflang' ? `${palette.soft} shadow-xs` : 'text-slate-700'
           }`}
         >
           {s.hreflangMode}
@@ -153,7 +153,7 @@ export default function CanonicalHreflangGeneratorTool() {
           type="button"
           onClick={() => setMode('redirects')}
           className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium cursor-pointer ${
-            mode === 'redirects' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+            mode === 'redirects' ? `${palette.soft} shadow-xs` : 'text-slate-700'
           }`}
         >
           {s.redirectsMode}
@@ -272,7 +272,7 @@ export default function CanonicalHreflangGeneratorTool() {
                   type="button"
                   onClick={() => setRedirectFormat(id)}
                   className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                    redirectFormat === id ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                    redirectFormat === id ? `${palette.soft} shadow-xs` : 'text-slate-700'
                   }`}
                 >
                   {label}

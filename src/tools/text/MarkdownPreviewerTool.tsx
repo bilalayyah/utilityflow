@@ -241,7 +241,7 @@ export default function MarkdownPreviewerTool() {
               type="button"
               onClick={() => setViewMode('preview')}
               className={`rounded-md px-3 py-1 text-xs font-medium cursor-pointer ${
-                viewMode === 'preview' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                viewMode === 'preview' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.renderedPreview}
@@ -250,7 +250,7 @@ export default function MarkdownPreviewerTool() {
               type="button"
               onClick={() => setViewMode('html')}
               className={`rounded-md px-3 py-1 text-xs font-medium cursor-pointer ${
-                viewMode === 'html' ? `${palette.soft} shadow-xs` : 'text-slate-600'
+                viewMode === 'html' ? `${palette.soft} shadow-xs` : 'text-slate-700'
               }`}
             >
               {s.rawHtml}
