@@ -7,6 +7,8 @@
     "dev": "tsx server.ts",
     "build": "tsx scripts/generate-slug-manifest.ts && tsx scripts/generate-blog-article-index.ts && tsx scripts/generate-blog-article-chunks.ts && tsx scripts/generate-sitemap.ts && tsx scripts/check-sitemap.ts && vite build && ./node_modules/.bin/tsx scripts/prerender-meta.ts",
     "check-sitemap": "tsx scripts/check-sitemap.ts",
+    "check-static-shell": "node scripts/check-static-shell.mjs",
+    "check-middleware-404": "tsx scripts/check-middleware-404.ts",
     "prebuild": "tsx scripts/check-sitemap.ts && tsx scripts/check-tool-meta-lengths.ts",
     "sitemap": "tsx scripts/generate-sitemap.ts",
     "preview": "vite preview",

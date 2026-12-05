@@ -1,8 +1,9 @@
 // functions/_middleware.ts — Cloudflare Pages Functions middleware
 // (Audit Fix #2 soft 404s + Fix #15 trailing-slash redirect).
 //
-// - Unknown page paths get a real HTTP 404 status (SPA shell body, so the
-//   client-side 404 page still renders) instead of the fallback's 200.
+// - Unknown page paths get a real HTTP 404 status (static 404 body with
+//   the site chrome, so the client-side 404 page still renders) instead
+//   of the fallback's 200.
 // - Known routes requested without a trailing slash 301 to the slash
 //   version (except `/`).
 // - The three known dead/guessed URLs 301 to their real pages here too:
@@ -194,6 +195,90 @@ function replaceHomeHeroH1(html: string, h1: string): string {
   return html.replace(/<h1[^>]*>[\s\S]*?<\/h1>/i, h1);
 }
 
+// SSR-FLASH FIX, Option B (2026-12-05): the shell returned by
+// context.next() is the HOME prerender, so its <main> carries the home
+// hero, pills and 87 tool cards — wrong on a 404/410 URL for any crawler
+// that reads the body (and a visible flash of the homepage for a
+// no-JS visitor). Replace the WHOLE <main> block with a dedicated
+// static 404/Gone body that mirrors src/pages/NotFoundPage.tsx in its
+// EN strings (the same English-only convention as the head rewrites
+// above — non-EN unknown URLs already got the EN home body). The header
+// and footer chrome come from the shell, so only the <main> content is
+// duplicated here — if NotFoundPage.tsx changes, update this builder too.
+// Icons are the same lucide SVGs scripts/static-icons.ts inlines
+// (copied from the generated file — same source, same wrapper).
+// Palette classes are the single neutral palette from
+// src/components/tool/pastel.ts (all 12 palettes are identical now).
+function lucideSvg(inner: string, className: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${className}" aria-hidden="true">${inner}</svg>`;
+}
+
+const NOT_FOUND_CATEGORIES: Array<{ name: string; href: string; icon: string }> = [
+  { name: 'Text &amp; Writing Tools', href: '/category/text-writing-tools/', icon: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>' },
+  { name: 'Developer Tools', href: '/category/developer-tools/', icon: '<path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/>' },
+  { name: 'Calculators', href: '/category/calculators/', icon: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>' },
+  { name: 'Social Media Tools', href: '/category/social-media-tools/', icon: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>' },
+  { name: 'PDF Tools', href: '/category/pdf-tools/', icon: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>' },
+  { name: 'SEO Tools', href: '/category/seo-tools/', icon: '<path d="m8 11 2 2 4-4"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>' },
+  { name: 'Image &amp; File Tools', href: '/category/image-file-tools/', icon: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>' },
+];
+
+const NOT_FOUND_CARD = 'bg-white border border-[#E5E5EA] dark:bg-[#131D31] dark:border-[#243247]';
+const NOT_FOUND_ICON = 'bg-[#E7F3EE] text-[#0E8A66] dark:bg-emerald-500/15 dark:text-emerald-300';
+
+/** Static 404 (isGone=false) or Gone (isGone=true) <main>, EN strings. Exported for the regression guard (scripts/check-static-shell.mjs). */
+export function notFoundMain(isGone: boolean): string {
+  const eyebrow = isGone ? '410 Gone' : '404 · Not Found';
+  const heading = isGone ? 'Page Gone' : 'We couldn’t find that page.';
+  const description = isGone
+    ? GONE_DESCRIPTION
+    : 'The URL may have moved, or this utility has not been released yet. Search below or browse our categories to find what you need.';
+  const cards = NOT_FOUND_CATEGORIES.map(
+    (category) =>
+      `<a href="${category.href}" class="flex items-center gap-2.5 rounded-2xl ${NOT_FOUND_CARD} px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">` +
+      `<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${NOT_FOUND_ICON}">${lucideSvg(category.icon, 'w-4 h-4')}</span>` +
+      `<span>${category.name}</span></a>`
+  ).join('');
+  return (
+    `<main id="main-content" data-prerendered-body="true" class="flex-1">` +
+    `<div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">` +
+    `<p class="font-mono text-sm font-semibold text-indigo-600 mb-3">${eyebrow}</p>` +
+    `<h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">${heading}</h1>` +
+    `<p class="mt-3 text-base text-slate-600 max-w-xl leading-relaxed">${description}</p>` +
+    `<div class="mt-8"><div class="relative w-full max-w-2xl"><form role="search" aria-label="Search tools or categories"><div class="relative flex items-center">` +
+    lucideSvg('<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>', 'pointer-events-none absolute start-4 w-5 h-5 text-[#64748B]') +
+    `<input type="search" placeholder="Search tools or categories (e.g., word counter, JSON, PDF, calculators)..." aria-label="Search tools or categories" class="w-full rounded-xl border border-[#E5E5EA] bg-white py-3.5 ps-12 pe-28 text-sm sm:text-base text-[#1D1D1F] placeholder:text-[#64748B] shadow-sm transition-colors focus:border-[#0E8A66] focus:outline-none focus:ring-2 focus:ring-[#0E8A66]/20 no-native-clear" />` +
+    `<button type="submit" class="absolute end-2 rounded-lg bg-[#0B7A59] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#0B7557] whitespace-nowrap shrink-0 cursor-pointer">Search</button>` +
+    `</div></form></div></div>` +
+    `<div class="mt-8 flex flex-wrap gap-3">` +
+    `<a href="/" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:from-indigo-700 hover:to-violet-700">` +
+    lucideSvg('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', 'w-4 h-4 rtl:rotate-180') +
+    `Return Home</a>` +
+    `<a href="/tools/" class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm hover:border-indigo-300 hover:text-indigo-700 transition-colors">Browse Directory</a>` +
+    `</div>` +
+    `<div class="mt-12 pt-8 border-t border-slate-200">` +
+    `<h2 class="text-sm font-semibold text-slate-900 mb-4">Browse Categories</h2>` +
+    `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${cards}</div>` +
+    `</div></div></main>`
+  );
+}
+
+const MAIN_OPEN = '<main id="main-content" data-prerendered-body="true" class="flex-1">';
+
+/**
+ * Replace the shell's whole <main>...</main> block with the given static
+ * main. Returns the input unchanged when the block is not found (e.g. a
+ * stale shell) — callers fall back to the H1-only rewrite in that case.
+ * Exported for the regression guard (scripts/check-static-shell.mjs).
+ */
+export function replaceMainBody(html: string, mainHtml: string): string {
+  const start = html.indexOf(MAIN_OPEN);
+  if (start === -1) return html;
+  const end = html.indexOf('</main>', start);
+  if (end === -1) return html;
+  return html.slice(0, start) + mainHtml + html.slice(end + '</main>'.length);
+}
+
 // DELETE-ALL-BLOG (2026-12-02): every path under /blog/ in any locale is
 // gone (EN /blog/... + /<locale>/blog/... for the 16 non-EN locales).
 // No legitimate /blog/ URL remains, so the pattern is exactly the
@@ -291,18 +376,22 @@ export async function onRequest(context: MiddlewareContext): Promise<Response> {
   if (KNOWN_ROUTES.has(pathname)) return context.next();
 
   // Removed blog URL: serve the SPA shell with a real 410 Gone status
-  // (same approach as the 404 below — dedicated Gone head + H1, no-store,
-  // drop the shell's stale content-length). The client-side router has no
-  // blog routes, so the shell's NotFound page would otherwise render
-  // under a 410; the rewritten head + H1 carry the correct Gone message
-  // for crawlers even before React mounts.
+  // (same approach as the 404 below — dedicated Gone head + static Gone
+  // body, no-store, drop the shell's stale content-length). The
+  // client-side router has no blog routes, so the shell's NotFound page
+  // would otherwise render under a 410; the rewritten head + static
+  // Gone body carry the correct Gone message for crawlers even before
+  // React mounts. If the <main> swap misses (stale shell), fall back to
+  // the H1-only rewrite.
   if (isRemovedBlogPath(pathname)) {
     const goneRes = await context.next();
     const goneHeaders = new Headers(goneRes.headers);
     goneHeaders.set('cache-control', 'no-store');
     goneHeaders.delete('content-length');
     const goneShell = await goneRes.text();
-    return new Response(replaceHomeHeroH1(rewrite410Head(goneShell), GONE_H1), {
+    const goneHead = rewrite410Head(goneShell);
+    const goneSwapped = replaceMainBody(goneHead, notFoundMain(true));
+    return new Response(goneSwapped === goneHead ? replaceHomeHeroH1(goneHead, GONE_H1) : goneSwapped, {
       status: 410,
       headers: goneHeaders,
     });
@@ -312,14 +401,17 @@ export async function onRequest(context: MiddlewareContext): Promise<Response> {
   // let edge caches keep the 404 around). The shell's <head> is rewritten
   // to a dedicated 404 head (M-1) so crawlers never see the home page's
   // SEO tags on a 404 URL; the functional head tags stay verbatim so the
-  // client-side 404 page still renders. O-2: the home hero H1 is also
-  // replaced with a dedicated 404 H1 (replaceHomeHeroH1) so the 404 body
-  // carries no home content. The rewritten body differs in length, so drop the
-  // shell's stale content-length header.
+  // client-side 404 page still renders. Option B: the whole <main> is
+  // swapped for a static 404 body (notFoundMain) so the 404 page carries
+  // no home content at all. The rewritten body differs in length, so drop
+  // the shell's stale content-length header. If the <main> swap misses
+  // (stale shell), fall back to the H1-only rewrite (O-2).
   const res = await context.next();
   const headers = new Headers(res.headers);
   headers.set('cache-control', 'no-store');
   headers.delete('content-length');
   const shell = await res.text();
-  return new Response(replaceHomeHeroH1(rewrite404Head(shell), NOT_FOUND_H1), { status: 404, headers });
+  const head404 = rewrite404Head(shell);
+  const swapped404 = replaceMainBody(head404, notFoundMain(false));
+  return new Response(swapped404 === head404 ? replaceHomeHeroH1(head404, NOT_FOUND_H1) : swapped404, { status: 404, headers });
 }
