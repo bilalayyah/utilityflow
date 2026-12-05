@@ -91,9 +91,12 @@ export function HomePage() {
             className={`text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#1D1D1F] dark:text-[#F1F5F9] text-balance ${
               // Bengali + Hindi (Devanagari) glyphs have tall ascenders /
               // descenders that cross into the next line at leading 1.08 —
-              // give the hero heading room in those scripts only; every
-              // other locale keeps the 1.08 look.
-              locale === 'bn' || locale === 'hi' ? 'leading-[1.35]' : 'leading-[1.08]'
+              // give the hero heading room in those scripts only; Urdu in
+              // Nastaliq is taller still (its diagonal strokes need ~1.9),
+              // so ur gets leading 1.9. Every other locale keeps 1.08.
+              // Must match scripts/prerender-body.ts (static shell) exactly,
+              // or hydration swaps the leading after mount.
+              locale === 'ur' ? 'leading-[1.9]' : locale === 'bn' || locale === 'hi' ? 'leading-[1.35]' : 'leading-[1.08]'
             }`}
           >
             <span className="text-[#0E8A66] dark:text-[#34D399]">{t.home.h1Lead}</span>

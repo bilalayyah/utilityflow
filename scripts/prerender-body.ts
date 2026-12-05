@@ -660,7 +660,8 @@ export function renderHomeBody(
 ): string {
   const tools = getLocalizedTools(locale, data);
   const categories = getLocalizedCategories(locale, data);
-  const heroLead = locale === 'bn' || locale === 'hi' ? 'leading-[1.35]' : 'leading-[1.08]';
+  const heroLead =
+    locale === 'ur' ? 'leading-[1.9]' : locale === 'bn' || locale === 'hi' ? 'leading-[1.35]' : 'leading-[1.08]';
   const parts: string[] = [];
   parts.push(openPage(t, locale, null));
 
