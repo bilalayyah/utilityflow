@@ -20,7 +20,7 @@
   # "permission denied". microphone/geolocation stay disabled (unused).
   Permissions-Policy: camera=(self), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  # AdSense (2026-11-29, second account ca-pub-8467221788457598): without the
+  # AdSense (2026-12-05, third account ca-pub-7342625654735559): without the
   # pagead2/googlesyndication/doubleclick entries below, the AdSense script in
   # index.html is CSP-blocked and no ad ever renders (script-src for the
   # loader, frame-src for the ad iframes, img/connect for ad assets + beacons).
