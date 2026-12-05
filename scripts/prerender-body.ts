@@ -26,7 +26,10 @@
 // - Escape every interpolated string (escapeText in text, escapeAttr in
 //   attributes/hrefs). Locale strings are plain text, never HTML.
 // - Heading order mirrors the React page: exactly one <h1> per page,
-//   sections <h2>, items <h3>.
+//   sections <h2>, genuine items <h3> (FAQ questions, Why items, how-to
+//   steps, examples, About principles). Card names (tool cards, category
+//   cards) are link labels, not headings — L-4 (2026-12-05) renders them
+//   as <p> with identical visual classes, in both this file and React.
 // - When a React page's content changes, update the matching builder here.
 
 import { SITE_CONFIG, buildCanonicalUrl } from '../src/config/site';
@@ -97,13 +100,18 @@ function breadcrumbs(
   return `<nav aria-label="Breadcrumb" class="mb-6"><ol class="flex flex-wrap items-center gap-1 text-sm text-slate-600">${lis}</ol></nav>`;
 }
 
-/** One tool card: name link + short description (mirrors ToolCard.tsx). */
+/** One tool card: name link + short description (mirrors ToolCard.tsx).
+ * L-4 (remaining issues, 2026-12-05): the card name is a link label, not
+ * a heading — rendered as <p> with the identical visual classes, so a
+ * homepage of 87 cards no longer contributes 87 <h3>s. Genuine item
+ * headings (FAQ questions, Why items, how-to steps, examples, About
+ * principles) stay <h3> below their section <h2>. */
 function toolCard(tool: ToolDefinition, locale: LocaleCode): string {
   return (
     `<div class="rounded-2xl bg-white p-5 shadow-sm">` +
-    `<h3 class="text-lg font-bold text-slate-900">` +
+    `<p class="text-lg font-bold text-slate-900">` +
     `<a href="${escapeAttr(toolHref(tool.slug, locale))}" class="hover:text-indigo-700">${escapeText(tool.name)}</a>` +
-    `</h3>` +
+    `</p>` +
     `<p class="mt-1.5 text-sm leading-relaxed text-slate-600">${escapeText(tool.shortDescription)}</p>` +
     `</div>`
   );
@@ -386,7 +394,7 @@ export function renderHomeBody(
     parts.push(
       `<div class="rounded-2xl bg-white p-6 shadow-sm">` +
         `<p class="text-xs font-medium text-slate-600 mb-2">${escapeText(countLabel)}</p>` +
-        `<h3 class="text-lg font-bold text-slate-900"><a href="${escapeAttr(categoryHref(category.id, locale))}" class="hover:text-indigo-700">${escapeText(category.name)}</a></h3>` +
+        `<p class="text-lg font-bold text-slate-900"><a href="${escapeAttr(categoryHref(category.id, locale))}" class="hover:text-indigo-700">${escapeText(category.name)}</a></p>` +
         `<p class="mt-2 text-sm leading-relaxed text-slate-700">${escapeText(category.description)}</p>` +
         `<p class="mt-5 pt-4 border-t border-slate-900/10 text-xs text-slate-600">${escapeText(formatString(t.home.categories.includes, { names: category.sampleToolNames.slice(0, 3).join(' · ') }))}</p>` +
         `</div>`
@@ -455,7 +463,7 @@ export function renderDirectoryBody(
     const liveInCategory = allTools.filter((tool) => tool.categoryId === category.id).length;
     parts.push(
       `<div class="rounded-2xl bg-white p-6 shadow-sm">` +
-        `<h3 class="text-lg font-bold text-slate-900"><a href="${escapeAttr(categoryHref(category.id, locale))}" class="hover:text-indigo-700">${escapeText(category.name)}</a></h3>` +
+        `<p class="text-lg font-bold text-slate-900"><a href="${escapeAttr(categoryHref(category.id, locale))}" class="hover:text-indigo-700">${escapeText(category.name)}</a></p>` +
         `<p class="mt-1 text-xs text-slate-500">${escapeText(String(liveInCategory))} / ${escapeText(String(category.plannedToolCount))}</p>` +
         `<p class="mt-2 text-sm leading-relaxed text-slate-600">${escapeText(category.description)}</p>` +
         `<p class="mt-3 text-xs text-slate-500">${escapeText(formatString(t.directory.plannedToolsInclude, { names: category.sampleToolNames.join(', ') }))}</p>` +
@@ -538,7 +546,7 @@ export function renderCategoryBody(
   for (const item of otherCategories) {
     parts.push(
       `<div class="rounded-2xl bg-white p-4 shadow-sm">` +
-        `<h3 class="text-sm font-semibold text-slate-900"><a href="${escapeAttr(categoryHref(item.id, locale))}" class="hover:text-indigo-700">${escapeText(item.name)}</a></h3>` +
+        `<p class="text-sm font-semibold text-slate-900"><a href="${escapeAttr(categoryHref(item.id, locale))}" class="hover:text-indigo-700">${escapeText(item.name)}</a></p>` +
         `<p class="text-xs text-slate-500">${escapeText(formatString(t.category.plannedCount, { count: item.plannedToolCount }))}</p>` +
         `</div>`
     );

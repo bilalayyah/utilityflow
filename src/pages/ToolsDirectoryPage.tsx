@@ -169,7 +169,9 @@ export function ToolsDirectoryPage() {
                           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E7F3EE] text-[#0E8A66] dark:bg-[rgba(16,185,129,.14)] dark:text-[#34D399]">
                             <CategoryIcon name={category.iconName} className="w-5 h-5" />
                           </span>
-                          <h3 className="text-lg font-bold text-[#1D1D1F] dark:text-[#F1F5F9]">{category.name}</h3>
+                          {/* L-4 (2026-12-05): category name in a suite card is a
+                              link label, not a heading — see ToolCard.tsx. */}
+                          <p className="text-lg font-bold text-[#1D1D1F] dark:text-[#F1F5F9]">{category.name}</p>
                         </div>
                         <span className="text-xs font-mono text-[#64748B] tabular-nums">
                           {liveInCategory.length >= category.plannedToolCount
